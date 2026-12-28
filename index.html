@@ -121,6 +121,7 @@ main{padding-block:clamp(32px,4vw,48px) 48px}
 @media(max-width:560px){#ladder{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #list.cards{border:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px;align-items:start}
 #list.cards li{display:block;position:relative;overflow:hidden;padding:0 0 0 6px;border:0;border-radius:14px;background:var(--a);box-shadow:0 1px 2px #0000002e,0 6px 14px -6px #00000040;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out}
+#list.cards.cols{row-gap:0;grid-auto-rows:4px}
 #list.cards li.empty{grid-column:1/-1;background:none;box-shadow:none;padding:36px 0}
 .in{position:relative;overflow:hidden;border-radius:9px 14px 14px 9px;background:var(--m)}
 .in>*{position:relative}
@@ -443,7 +444,15 @@ ${stp(p,i,t)}
   if(h!==last){const a=document.activeElement,li=a?.closest?.('#list li'),c=a?.classList?.contains('mi')?'.mi':a?.classList?.contains('tp')?`.tp[data-t="${a.dataset.t}"]`:a?.classList?.contains('st')?'.st:checked':a?.classList?.contains('sc')?'.sc':'button',v=c==='.sc'?a.value:null;
     $('list').innerHTML=last=h;
     if(li?.dataset.id){const e=[...$('list').children].find(x=>x.dataset.id===li.dataset.id)?.querySelector(c);if(e){if(v!=null)e.value=v;e.focus({preventScroll:true})}}}
+  stack();
 }
+// Each column stacks by itself: a taller box only pushes down the boxes under it.
+function stack(){const L=$('list'),li=[...L.children];L.classList.remove('cols');for(const e of li)e.style.gridArea='';
+  if(!L.classList.contains('cards')||li[0]?.classList.contains('empty'))return;
+  const n=getComputedStyle(L).gridTemplateColumns.split(' ').length;if(n<2)return;
+  const h=li.map(e=>Math.ceil((e.offsetHeight+20)/4)),at=Array(n).fill(1);
+  L.classList.add('cols');li.forEach((e,i)=>{const c=i%n;e.style.gridArea=`${at[c]}/${c+1}/span ${h[i]}`;at[c]+=h[i]})}
+{let w=0;new ResizeObserver(()=>{const x=$('list').clientWidth;if(x!==w){w=x;stack()}}).observe($('list'));document.fonts?.ready.then(stack)}
 let tt;function toast(msg,undo){const t=$('toast');t.textContent=msg;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();t.hidden=true};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,7000)}
 const get=id=>docs.get(id)||BASE.get(id);
 
