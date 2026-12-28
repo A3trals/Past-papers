@@ -31,7 +31,7 @@ body.locked{overflow:hidden}
 </style></head><body class="locked">
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="g-h"><div class="gc"><h2 id="g-h">Past paper tracker</h2><p id="g-p">Sign in to see your papers. Your topics, scores and levels stay the same on every device.</p><button id="b-auth" disabled>Checking your sign-in</button><p id="g-m" role="alert"></p></div></div>
 <style>
-header{background:var(--desk);color:var(--on);padding-block:clamp(40px,6vw,72px) 26px}
+header{background:var(--desk);color:var(--on);padding-block:clamp(40px,6vw,72px) clamp(32px,4vw,48px)}
 .top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}
 h1{font-size:clamp(32px,5vw,46px)}
 .top p{margin:8px 0 0;color:var(--on2)}
@@ -58,7 +58,7 @@ header .yr:hover{transform:translateY(-2px)}header .yr[aria-pressed=true]{backgr
 <div id="desk" role="tabpanel" aria-label="Papers in this subject"></div>
 </div></header>
 <style>
-main{padding-block:26px 48px}
+main{padding-block:clamp(32px,4vw,48px) 48px}
 .bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
 @media(max-width:760px){.bar{grid-template-columns:1fr 1fr}.bar>:first-child{grid-column:1/-1}}
 .meta{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;color:var(--soft);font-size:14px;margin:12px 0}
