@@ -285,10 +285,10 @@ async function connect(){
   const app=A.initializeApp(CFG),auth=U.getAuth(app),fs=F.getFirestore(app),SI='Sign in with Google';let off=null,t=0;
   $('b-auth').onclick=async()=>{
     gate(true,'Opening Google sign-in');
-    try{await U.signInWithPopup(auth,new U.GoogleAuthProvider())}catch(e){gate(true,SI,/popup-closed|cancelled-popup/.test(e?.code)?'':(AUTH[e?.code]||'Sign-in failed: '+(e?.code||'unknown error'))+'.')}};
+    const g=new U.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});try{await U.signInWithPopup(auth,g)}catch(e){gate(true,SI,/popup-closed|cancelled-popup/.test(e?.code)?'':(AUTH[e?.code]||'Sign-in failed: '+(e?.code||'unknown error'))+'.')}};
   $('b-out').onclick=async()=>{
     if(dirty.size||busy.size)return toast('Still saving your changes. Try again in a moment');
-    await U.signOut(auth);docs.clear();cache();render();scrollTo(0,0);gate(true,SI,'You’re signed out. Your papers are safe in your account.')};
+    await U.signOut(auth);docs.clear();cache();render();scrollTo(0,0);gate(true,SI,'You’re signed out. Your papers are safe in your account.');const b=$('b-auth');b.blur();b.disabled=true;setTimeout(()=>{b.disabled=false},900)};
   U.onAuthStateChanged(auth,user=>{
     off?.();off=null;clearTimeout(t);$('b-out').title=user?.email||'';gate(!user,SI);
     if(!user){mode='local';col=null;return say('Signed out')}
