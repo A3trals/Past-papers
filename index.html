@@ -43,7 +43,7 @@ header .yr:hover{transform:translateY(-2px)}header .yr[aria-pressed=true]{backgr
 </style>
 <header><div class="wrap">
 <div class="top"><div><h1>Past paper tracker</h1><p id="sum">Your papers from THSC Online and NESA</p></div>
-<div class="acts"><button class="main" id="b-paste">Paste from THSC</button><button id="b-add">Add a paper</button><button id="b-pick">Pick one for me</button></div></div>
+<div class="acts"><button class="main" id="b-paste">Paste from THSC</button><button id="b-add">Add a paper</button><button id="b-pick">Pick one for me</button><button id="b-auth" hidden>Sign in with Google</button></div></div>
 <div id="tabs" role="tablist" aria-label="Subjects"></div>
 <div id="desk" role="tabpanel" aria-label="Papers in this subject"></div>
 </div></header>
@@ -236,10 +236,10 @@ const num=v=>v===''||v==null||isNaN(v)?null:+v;
 
 // ---------- saving
 try{const c=JSON.parse(localStorage.getItem(KEY)||'{}');(c.docs||[]).forEach(p=>docs.set(p.id,p));(c.dirty||[]).forEach(i=>dirty.add(i))}catch{}
-function cache(){try{localStorage.setItem(KEY,JSON.stringify({docs:[...docs.values()],dirty:[...dirty]}))}catch{}}
+function cache(){try{localStorage.setItem(KEY,JSON.stringify({docs:[...docs.values()],dirty:[...new Set([...dirty,...busy])]}))}catch{}}
 function say(t){$('sync').textContent=t}
-function put(ps){for(const p of ps){docs.set(p.id,p);dirty.add(p.id)}cache();render();flush()}
-function drop(id){if(BASE.has(id))docs.set(id,{...BASE.get(id),...docs.get(id),hidden:true});else docs.delete(id);dirty.add(id);cache();render();flush()}
+function put(ps){for(const q of ps){const p={...q,at:Date.now()};docs.set(p.id,p);dirty.add(p.id)}cache();render();flush()}
+function drop(id){if(BASE.has(id))docs.set(id,{...BASE.get(id),...docs.get(id),hidden:true,at:Date.now()});else docs.delete(id);dirty.add(id);cache();render();flush()}
 function flush(){
   if(mode!=='cloud')return;
   for(const id of dirty){
@@ -247,25 +247,39 @@ function flush(){
     dirty.delete(id);busy.add(id);say('Saving');
     const p=docs.get(id),ref=col.doc(id);let bad=false;
     (p?ref.set(JSON.parse(JSON.stringify(p))):ref.delete()).catch(e=>{dirty.add(id);bad=true;
-      if(e?.code==='unavailable'||e?.code==='resource_exhausted')setTimeout(flush,3000+Math.random()*2000);
-      say(e?.code==='quota_exceeded'?'Storage is full. Delete some papers to save more.':'Not saved to your account yet. A copy is kept in this browser.')
+      if(e?.code==='unavailable')setTimeout(flush,3000+Math.random()*2000);
+      say(e?.code==='permission-denied'?RULES:e?.code==='resource-exhausted'?'Daily free limit reached. Changes are kept in this browser and will save next time.':'Not saved to your account yet. A copy is kept in this browser.')
     }).finally(()=>{busy.delete(id);cache();if(!bad){if(dirty.size)flush();else if(!busy.size)say('Saved to your account')}});
   }
 }
+// Firebase: this identifies the project and is meant to be public. The Firestore rules keep each person's papers private.
+const CFG={apiKey:'AIzaSyC2qyLeHv0XUBPoY9uBr5wLFNaheAL0aoM',authDomain:'past-papers-c1fa7.firebaseapp.com',projectId:'past-papers-c1fa7',storageBucket:'past-papers-c1fa7.firebasestorage.app',messagingSenderId:'636829804843',appId:'1:636829804843:web:b466d6f96d2ee35cd53d6e'};
+const SDK='https://www.gstatic.com/firebasejs/12.19.0/firebase-',RULES='Firebase refused access. Check the Rules tab in Firestore. Changes are kept in this browser.';
+const AUTH={'auth/unauthorized-domain':'Add this site’s address to Authorised domains in Firebase','auth/operation-not-allowed':'Turn on Google under Sign-in method in Firebase','auth/configuration-not-found':'Turn on Google under Sign-in method in Firebase','auth/popup-blocked':'Your browser blocked the sign-in window. Allow pop-ups and try again','auth/network-request-failed':'No internet connection'};
 async function connect(){
-  const local=()=>{mode='local';say('Saved in this browser only')};
-  if(!window.claude?.use)return local();
-  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=await user?.id();
-  if(!db||!id)return local();
-  col=db.collection('data/users/'+id);
-  const t=setTimeout(()=>say('Can’t reach your saved papers yet. Changes are kept in this browser.'),10000);
-  col.onSnapshot(s=>{
-    const sure=!s.metadata.fromCache,seen=new Set;
-    for(const d of s.docs){seen.add(d.id);if(!dirty.has(d.id)&&!busy.has(d.id))docs.set(d.id,{...d.data(),id:d.id})}
-    if(sure){for(const k of [...docs.keys()])if(!seen.has(k)&&!dirty.has(k)&&!busy.has(k))docs.delete(k);
-      clearTimeout(t);if(mode!=='cloud'){mode='cloud';say('Saved to your account')}flush()}
-    cache();render();
-  },()=>{clearTimeout(t);local()});
+  let A,U,F;try{[A,U,F]=await Promise.all(['app','auth','firestore'].map(n=>import(SDK+n+'.js')))}catch{mode='local';return say('Can’t reach Firebase. Changes are kept in this browser.')}
+  const app=A.initializeApp(CFG),auth=U.getAuth(app),fs=F.getFirestore(app),b=$('b-auth');let off=null,t=0;
+  b.onclick=async()=>{
+    if(!auth.currentUser){try{await U.signInWithPopup(auth,new U.GoogleAuthProvider())}catch(e){if(!/popup-closed|cancelled-popup/.test(e?.code))toast(AUTH[e?.code]||'Sign-in failed: '+(e?.code||'unknown error'))}return}
+    if(dirty.size||busy.size)return toast('Still saving your changes. Try again in a moment');
+    await U.signOut(auth);docs.clear();cache();render();toast('Signed out. Your papers are safe in your account')};
+  U.onAuthStateChanged(auth,user=>{
+    off?.();off=null;clearTimeout(t);b.hidden=false;b.textContent=user?'Sign out':'Sign in with Google';b.title=user?.email||'';
+    if(!user){mode='local';col=null;return say('Saved in this browser only. Sign in to sync.')}
+    mode='wait';say('Loading your papers');const c=F.collection(fs,'users',user.uid,'papers');
+    col={doc:id=>({set:d=>F.setDoc(F.doc(c,id),d),delete:()=>F.deleteDoc(F.doc(c,id))})};
+    t=setTimeout(()=>say('Can’t reach your saved papers yet. Changes are kept in this browser.'),10000);
+    off=F.onSnapshot(c,s=>{
+      const sure=!s.metadata.fromCache,seen=new Set;
+      for(const d of s.docs){const n={...d.data(),id:d.id};seen.add(d.id);
+        // an edit waiting here loses only to a newer one from another device
+        if(dirty.has(d.id)&&docs.has(d.id)&&(n.at||0)>(docs.get(d.id).at||0))dirty.delete(d.id);
+        if(!dirty.has(d.id)&&!busy.has(d.id))docs.set(d.id,n)}
+      if(sure){for(const k of [...docs.keys()])if(!seen.has(k)&&!dirty.has(k)&&!busy.has(k))docs.delete(k);
+        clearTimeout(t);if(mode!=='cloud'){mode='cloud';say('Saved to your account')}flush()}
+      cache();render();
+    },e=>{clearTimeout(t);mode='local';say(e?.code==='permission-denied'?RULES:'Saved in this browser only. Refresh to try syncing again.')});
+  });
 }
 
 // ---------- drawing
