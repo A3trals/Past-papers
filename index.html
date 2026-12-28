@@ -61,7 +61,7 @@ header .yr:hover{transform:translateY(-2px)}header .yr[aria-pressed=true]{backgr
 main{padding-block:clamp(32px,4vw,48px) 48px}
 .bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
 @media(max-width:760px){.bar{grid-template-columns:1fr 1fr}.bar>:first-child{grid-column:1/-1}}
-.meta{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;color:var(--soft);font-size:14px;margin:12px 0}
+#sync{overflow-wrap:anywhere}.meta{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;color:var(--soft);font-size:14px;margin:12px 0}
 #list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
 #list li{display:grid;grid-template-columns:minmax(0,1fr) 280px 118px auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 #list li>div:first-child b{overflow-wrap:anywhere}
@@ -261,16 +261,17 @@ function cache(){try{localStorage.setItem(KEY,JSON.stringify({docs:[...docs.valu
 function say(t){$('sync').textContent=t}
 function put(ps){for(const q of ps){const p={...q,at:Date.now()};docs.set(p.id,p);dirty.add(p.id)}cache();render();flush()}
 function drop(id){if(BASE.has(id))docs.set(id,{...BASE.get(id),...docs.get(id),hidden:true,at:Date.now()});else docs.delete(id);dirty.add(id);cache();render();flush()}
+let hold=0;
 function flush(){
-  if(mode!=='cloud')return;
+  if(mode!=='cloud'||Date.now()<hold)return;
   for(const id of dirty){
     if(busy.size>=4)break;if(busy.has(id))continue;
     dirty.delete(id);busy.add(id);say('Saving');
     const p=docs.get(id),ref=col.doc(id);let bad=false;
-    (p?ref.set(JSON.parse(JSON.stringify(p))):ref.delete()).catch(e=>{dirty.add(id);bad=true;
+    (p?ref.set(JSON.parse(JSON.stringify(p))):ref.delete()).catch(e=>{dirty.add(id);bad=true;if(e?.code!=='unavailable'){hold=Date.now()+15000;setTimeout(flush,15100)}
       if(e?.code==='unavailable')setTimeout(flush,3000+Math.random()*2000);
       say(e?.code==='permission-denied'?RULES:e?.code==='resource-exhausted'?'Daily free limit reached. Changes are kept in this browser and will save next time.':'Not saved to your account yet. A copy is kept in this browser.')
-    }).finally(()=>{busy.delete(id);cache();if(!bad){if(dirty.size)flush();else if(!busy.size)say('Saved to your account')}});
+    }).finally(()=>{busy.delete(id);cache();if(!bad){if(dirty.size)flush();else if(!busy.size)say(OKMSG())}});
   }
 }
 // Firebase: this identifies the project and is meant to be public. The Firestore rules keep each person's papers private.
@@ -280,6 +281,7 @@ const AUTH={'auth/unauthorized-domain':'Add this site’s address to Authorised 
 // the sign-in screen covers the page, and the page behind it can't be used
 function gate(on,label,msg=''){document.body.classList.toggle('locked',on);for(const n of document.querySelectorAll('header,main,footer'))n.inert=on;const b=$('b-auth');if(on){b.textContent=label;b.disabled=/^(Checking|Opening)/.test(label);$('g-m').textContent=msg;if(!b.disabled)b.focus({preventScroll:true})}}
 gate(true,'Checking your sign-in');
+let who='';const OKMSG=()=>'Synced to '+who;
 async function connect(){
   let A,U,F;try{[A,U,F]=await Promise.all(['app','auth','firestore'].map(n=>import(SDK+n+'.js')))}catch{mode='local';$('b-auth').onclick=()=>location.reload();return gate(true,'Try again','Can’t reach the sign-in service. Check your internet connection.')}
   const app=A.initializeApp(CFG),auth=U.getAuth(app),fs=F.getFirestore(app),SI='Sign in with Google';let off=null,t=0;
@@ -291,21 +293,28 @@ async function connect(){
     await U.signOut(auth);docs.clear();cache();render();scrollTo(0,0);gate(true,SI,'You’re signed out. Your papers are safe in your account.');const b=$('b-auth');b.blur();b.disabled=true;setTimeout(()=>{b.disabled=false},900)};
   U.onAuthStateChanged(auth,user=>{
     off?.();off=null;clearTimeout(t);$('b-out').title=user?.email||'';gate(!user,SI);
-    if(!user){mode='local';col=null;return say('Signed out')}
-    mode='wait';say('Loading your papers');const c=F.collection(fs,'users',user.uid,'papers');
+    if(!user){mode='local';col=null;who='';return say('Signed out')}
+    mode='wait';who=user.email||'your account';say('Loading your papers');const c=F.collection(fs,'users',user.uid,'papers');
     col={doc:id=>({set:d=>F.setDoc(F.doc(c,id),d),delete:()=>F.deleteDoc(F.doc(c,id))})};
     t=setTimeout(()=>say('Can’t reach your saved papers yet. Changes are kept in this browser.'),10000);
-    off=F.onSnapshot(c,s=>{
+    const listen=()=>{off=F.onSnapshot(c,{includeMetadataChanges:true},s=>{
       const sure=!s.metadata.fromCache,seen=new Set;
       for(const d of s.docs){const n={...d.data(),id:d.id};seen.add(d.id);
         // an edit waiting here loses only to a newer one from another device
         if(dirty.has(d.id)&&docs.has(d.id)&&(n.at||0)>(docs.get(d.id).at||0))dirty.delete(d.id);
         if(!dirty.has(d.id)&&!busy.has(d.id))docs.set(d.id,n)}
       if(sure){for(const k of [...docs.keys()])if(!seen.has(k)&&!dirty.has(k)&&!busy.has(k))docs.delete(k);
-        clearTimeout(t);if(mode!=='cloud'){mode='cloud';say('Saved to your account')}flush()}
+        clearTimeout(t);if(mode!=='cloud'){mode='cloud';if(!dirty.size&&!busy.size)say(OKMSG())}flush()}else if(mode==='cloud'&&!navigator.onLine)say('Offline. Changes will save when you’re back online.');
+      if(sure&&!dirty.size&&!busy.size)say(OKMSG());
       cache();render();
-    },e=>{clearTimeout(t);mode='local';say(e?.code==='permission-denied'?RULES:'Saved in this browser only. Refresh to try syncing again.')});
+    },e=>{clearTimeout(t);mode='local';say(e?.code==='permission-denied'?RULES:'Sync stopped. Trying again');
+      // the connection ends for good after an error, so open a new one
+      t=setTimeout(()=>{if(auth.currentUser?.uid===user.uid){off?.();mode='wait';listen()}},e?.code==='permission-denied'?30000:5000)})};listen();
   });
+  // phones pause the connection in the background: reconnect as soon as the page is looked at again
+  let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(auth.currentUser&&Date.now()-hid>15000)F.disableNetwork(fs).then(()=>F.enableNetwork(fs)).catch(()=>{})});
+  // say so if a save gets stuck, for example behind an ad blocker
+  let stuck=0;setInterval(()=>{stuck=busy.size?stuck+1:0;if(stuck===5)say(navigator.onLine?'Not synced yet. An ad blocker or school network may be blocking Firebase.':'Offline. Changes will save when you’re back online.')},2000);
 }
 
 // ---------- drawing
