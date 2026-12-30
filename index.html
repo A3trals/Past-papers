@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="adf73a51cd">
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="b1c77bad71">
 <title>Past paper tracker</title>
 <meta name="description" content="Tracker for HSC past papers: topics, scores and levels.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -271,11 +271,20 @@ body.studying{overflow:hidden}
 .smore{visibility:hidden;text-align:center;padding-top:6px}.more .smore{visibility:visible}
 .more .tx{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
 .ln.hd2{margin-top:1em!important}
-#ordr{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:end;margin-bottom:22px}#ordr label{font-weight:600;font-size:15px}#ordr select{display:block;width:230px;max-width:100%;margin-top:6px;font-weight:400}#ordr p{margin:0;min-height:44px;display:flex;align-items:center}
-.fc.mv{grid-template-columns:36px minmax(0,1fr) minmax(0,1.3fr) auto;background:var(--bg)}.fc.mv>div:nth-child(2){font-weight:600}
-.fc .grip{width:36px;padding:0;margin-top:-8px;border-color:transparent;background:none;color:var(--soft);cursor:grab;touch-action:none;display:grid;place-items:center}.grip svg{width:12px;height:20px;fill:currentColor}.grip:hover{color:var(--ink)}
+#ordr{margin-bottom:16px;border:1px solid var(--line);border-radius:12px}#ordr summary{display:flex;gap:6px;align-items:center;min-height:48px;padding:6px 16px;cursor:pointer;list-style:none;font-size:15px}#ordr summary::-webkit-details-marker{display:none}#ordr summary .chv{margin-left:auto}#ordr[open] summary .chv{transform:rotate(180deg)}
+#ordr>div{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:end;padding:4px 16px 16px}#ordr label{font-weight:600;font-size:15px}#ordr select{display:block;width:230px;max-width:100%;margin-top:6px;font-weight:400}#ordr p{margin:0;flex:1 1 240px;min-height:44px;display:flex;align-items:center}
+#f-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.chv{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.fc,.fc.mv{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0;background:var(--bg)}.fc.mv{grid-template-columns:36px minmax(0,1fr)}.fc>div,.fc>div:first-child{overflow:visible;padding:0;font-weight:400}
+.fold{display:flex;align-items:center;gap:16px;width:100%;min-height:58px;padding:10px 6px 10px 8px;border:0;border-radius:8px;background:none;text-align:left;font-weight:400}.fold:hover{background:light-dark(#0000000a,#ffffff0d)}
+.fl{flex:1;min-width:0;display:flex;gap:4px 14px;align-items:baseline}.fl>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-block:2px}.fl b{flex:0 1 auto;font-weight:700}.fl .fsn{flex:1 1 0;color:var(--soft)}.fold .pips{flex:none;margin:0}
+.unf .fsn{visibility:hidden}.unf .fl b{white-space:normal}.unf .chv{transform:rotate(180deg)}
+.fbox{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s ease,visibility .3s}.unf .fbox{grid-template-rows:1fr;visibility:visible}.fbox>div{overflow:hidden;min-height:0;padding:0 8px}
+.fin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px 34px;padding:6px 0 4px}.fin.solo{grid-template-columns:minmax(0,1fr)}.fin>div{min-width:0;overflow-x:auto;overflow-y:hidden}.fin:not(.solo)>div:first-child .ln:not(.op){font-weight:600}
+.fc .go{display:flex;gap:6px;justify-content:flex-start;padding:14px 0 20px}
+.fc .grip{width:36px;padding:0;margin-top:7px;border-color:transparent;background:none;color:var(--soft);cursor:grab;touch-action:none;display:grid;place-items:center}.grip svg{width:12px;height:20px;fill:currentColor}.grip:hover{color:var(--ink)}
 .fc.held{position:relative;z-index:2;box-shadow:0 14px 30px -10px #00000070;border-radius:10px;cursor:grabbing}.fc.held .grip{cursor:grabbing}
-@media(max-width:760px){.fc.mv{grid-template-columns:36px minmax(0,1fr)}.fc.mv>div{grid-column:2}}
+@media(max-width:760px){.fin{grid-template-columns:minmax(0,1fr)}.fl{flex-direction:column;gap:0}.fl>*,.fl .fsn{flex:none;max-width:100%}.unf .fsn{display:none}.fold .pips i{width:9px}.fold{gap:12px}}
 .dgm img{display:block;height:250px;width:auto;max-width:100%;object-fit:contain;margin:4px auto}.fc .dgm img{height:170px;margin-inline:0}
 .ln.li{position:relative;padding-left:1.2em}.ln.li::before{content:"";position:absolute;left:.3em;top:.72em;width:.32em;height:.32em;border-radius:50%;background:currentColor}
 .ln.eq .katex-display{margin:.2em 0;text-align:left}.ln.eq .katex-display>.katex{text-align:left}
@@ -298,7 +307,7 @@ body.studying{overflow:hidden}
 <ul id="list" style="margin-top:14px"></ul>
 <p style="text-align:center"><button id="more" hidden>Show more</button></p>
 </main>
-<footer><div class="wrap"><a href="https://www.thsconline.net/s/" target="_blank" rel="noopener">THSC Online</a><a href="https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers" target="_blank" rel="noopener">NESA exam papers</a><button id="b-copy">Copy a backup</button><button id="b-out">Sign out</button><button id="b-restore" hidden></button><span>To restore a backup, paste it into Paste from THSC. Version: 30 Dec, 10:24 pm.</span></div></footer>
+<footer><div class="wrap"><a href="https://www.thsconline.net/s/" target="_blank" rel="noopener">THSC Online</a><a href="https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers" target="_blank" rel="noopener">NESA exam papers</a><button id="b-copy">Copy a backup</button><button id="b-out">Sign out</button><button id="b-restore" hidden></button><span>To restore a backup, paste it into Paste from THSC. Version: 30 Dec, 10:45 pm.</span></div></footer>
 
 <datalist id="subs"></datalist><datalist id="schools"></datalist>
 <dialog id="d-edit" aria-labelledby="e-h"><form id="e-form"><div class="eh"><h2 id="e-h">Add a paper</h2><label class="tmin" title="Minutes taken"><svg viewBox="0 0 20 22" aria-hidden="true"><circle cx="10" cy="13" r="7.500"/><path d="M10 13V8.500M7.500 1.500h5M10 1.500v4M15.800 6l1.500-1.500"/></svg><span class="sr">Minutes taken</span><input id="e-mins" type="number" min="0" placeholder="0">min</label></div><div class="grid">
@@ -639,6 +648,11 @@ function deckBox(title,cs,s,t,i){const x=fst(cs),r=x.due+x.nw,a=`data-s="${esc(s
 const OM={rand:'Random',mine:'My order',new:'Newest first',hard:'Hardest first'},OD={rand:'Shuffled every time you study.',mine:'Easiest to hardest by question number, newest year first. Drag the dots to move a card.',new:'The cards you added last come first.',hard:'The cards you know least come first.'};
 const omode=(s,t)=>{const o=docs.get(pid(s,t))?.o;return OM[o]?o:'rand'};
 let moving=null;
+// one card in the list: folded it shows a single line, unfolded the whole card
+const unfold=new Set;let ordOpen=false;
+function cardRow(c,many){const l=String(c.q).split('\n').map(x=>x.trim()).filter(Boolean),src=l.length>1&&l[0].length<60&&!/[$?]/.test(l[0]),on=unfold.has(c.id),k=esc(c.id),rest=l.slice(1).join('\n');
+  return `<div class="fc${many?' mv':''}${on?' unf':''}" data-c="${k}">${many?`<button class="grip" data-grip aria-label="Move this card. Drag it, or use the up and down arrow keys"><svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="4" r="1.7"/><circle cx="9" cy="4" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="16" r="1.7"/><circle cx="9" cy="16" r="1.7"/></svg></button>`:''}<div class="fcm"><button class="fold" data-fold="${k}" aria-expanded="${on}"><span class="fl"><b>${tex(l[0]||'')}</b>${src?`<span class="fsn">${tex(l[1])}</span>`:''}</span><span class="pips" role="img" aria-label="Learnt ${box(c)} of 5 steps">${[1,2,3,4,5].map(i=>`<i class="${box(c)>=i?'on':''}"></i>`).join('')}</span><svg class="chv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.500l5 5 5-5"/></svg></button>
+<div class="fbox"><div><div class="fin${rest?'':' solo'}">${rest?`<div>${rich(rest)}</div>`:''}<div>${rich(c.a)}</div></div><div class="go"><button data-ced="${k}">Edit</button><button data-crm="${k}">Remove</button></div></div></div></div></div>`}
 function renderCards(){
   if(view!=='cards'||moving)return;
   $('ftabs').innerHTML=[...ORDER,''].map(x=>`<button role="tab" data-tab="${esc(x)}" aria-selected="${x===fsub}" tabindex="${x===fsub?0:-1}">${esc(x?SHORT[x]||x:'All')}</button>`).join('');
@@ -651,7 +665,8 @@ function renderCards(){
   else if(fcReady!==2)h='<div class="empty">Loading cards</div>';
   else if(fdeck){const L=cardsIn(fdeck.s,fdeck.t),y=fst(L),a=`data-s="${esc(fdeck.s)}" data-t="${esc(fdeck.t)}"`;
     h=`<div id="fb-top"><button id="f-back">‹ All topics</button><h2 tabindex="-1">${esc(fdeck.t)}</h2><span class="acts">${y.due+y.nw?`<button class="main" data-go2="study" ${a}>Study ${Math.min(20,y.due+y.nw)}</button>`:''}${L.length?`<button data-go2="all" ${a}>Practise all</button>`:''}<button data-new ${a}>Add a card</button></span></div>
-${L.length>1?`<div id="ordr"><label>Card order when studying<select id="o-sel">${Object.entries(OM).map(([k,v])=>`<option value="${k}"${k===omode(fdeck.s,fdeck.t)?' selected':''}>${v}</option>`).join('')}</select></label><p class="d">${OD[omode(fdeck.s,fdeck.t)]}</p>${docs.get(pid(fdeck.s,fdeck.t))?.mv?'<button id="o-sort">Sort easiest to hardest</button>':''}</div>`:''}<div>${L.map(c=>`<div class="fc${L.length>1?' mv':''}" data-c="${esc(c.id)}">${L.length>1?`<button class="grip" data-grip aria-label="Move this card. Drag it, or use the up and down arrow keys"><svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="4" r="1.7"/><circle cx="9" cy="4" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="16" r="1.7"/><circle cx="9" cy="16" r="1.7"/></svg></button>`:''}<div>${rich(c.q)}<div class="pips" role="img" aria-label="Learnt ${box(c)} of 5 steps">${[1,2,3,4,5].map(i=>`<i class="${box(c)>=i?'on':''}"></i>`).join('')}</div></div><div>${rich(c.a)}</div><div class="go"><button data-ced="${esc(c.id)}">Edit</button><button data-crm="${esc(c.id)}">Remove</button></div></div>`).join('')||'<div class="empty">No cards yet. Add your first one.</div>'}</div>`}
+${L.length>1?`<details id="ordr"${ordOpen?' open':''}><summary>Card order: <b>${OM[omode(fdeck.s,fdeck.t)]}</b><svg class="chv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.500l5 5 5-5"/></svg></summary><div><label>When studying, show cards in this order<select id="o-sel">${Object.entries(OM).map(([k,v])=>`<option value="${k}"${k===omode(fdeck.s,fdeck.t)?' selected':''}>${v}</option>`).join('')}</select></label><p class="d">${OD[omode(fdeck.s,fdeck.t)]}</p>${docs.get(pid(fdeck.s,fdeck.t))?.mv?'<button id="o-sort">Sort easiest to hardest</button>':''}</div></details>`:''}${L.length>1?`<div id="f-bar"><span class="d">${sayN(L.length,'card')}</span><button id="f-all">${L.every(c=>unfold.has(c.id))?'Close all':'Open all'}</button></div>`:''}
+<div>${L.map(c=>cardRow(c,L.length>1)).join('')||'<div class="empty">No cards yet. Add your first one.</div>'}</div>`}
   else h=`<div id="decks">${fsub?FT[fsub].map((t,i)=>deckBox(t,cardsIn(fsub,t),fsub,t,i)).join(''):ORDER.map((s,i)=>deckBox(s,inSub(s),s,0,i)).join('')}</div>`;
   const D=fcReady===2&&!fdeck;
   if(el._h!==h||D&&deal){el.innerHTML=el._h=h;
@@ -662,9 +677,11 @@ ${L.length>1?`<div id="ordr"><label>Card order when studying<select id="o-sel">$
 // the deck under the mouse leans towards it
 $('fbody').addEventListener('pointermove',e=>{const d=e.pointerType==='mouse'&&!calm.matches&&e.target.closest('.deck');if(!d)return;const b=d.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;d.style.setProperty('--ry',(x-.5)*9+'deg');d.style.setProperty('--rx',(.5-y)*8+'deg');d.style.setProperty('--mx',x*100+'%');d.style.setProperty('--my',y*100+'%')});
 $('fbody').addEventListener('pointerout',e=>{const d=e.target.closest('.deck');if(d&&!d.contains(e.relatedTarget))for(const k of['--rx','--ry'])d.style.removeProperty(k)});
+const setFold=(x,on)=>{x.classList.toggle('unf',on);x.querySelector('.fold').setAttribute('aria-expanded',on)};
+$('fbody').addEventListener('toggle',e=>{if(e.target.id==='ordr')ordOpen=e.target.open},true);
 // moving a card by its dots saves your own order and switches the deck to it
 function saveOrder(){const{s,t}=fdeck,was=omode(s,t);deckSet(s,t,{mv:[...$('fbody').querySelectorAll('.fc')].map(x=>x.dataset.c),o:'mine'});if(was!=='mine')toast('This deck now uses My order')}
-$('fbody').addEventListener('change',e=>{if(e.target.id==='o-sel'){deckSet(fdeck.s,fdeck.t,{o:e.target.value});renderCards();$('o-sel').focus()}});
+$('fbody').addEventListener('change',e=>{if(e.target.id==='o-sel'){ordOpen=true;deckSet(fdeck.s,fdeck.t,{o:e.target.value});renderCards();$('o-sel').focus()}});
 $('fbody').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip]');if(!g||e.button)return;moving={el:g.closest('.fc'),y:e.clientY,id:e.pointerId,did:false};$('fbody').setPointerCapture(e.pointerId);moving.el.classList.add('held');e.preventDefault()});
 $('fbody').addEventListener('pointermove',e=>{const m=moving;if(!m||e.pointerId!==m.id)return;const el=m.el,hop=(o,n)=>{const a=el.offsetTop;o[n?'after':'before'](el);m.y+=el.offsetTop-a;m.did=true};
   if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-70)scrollBy(0,14);
@@ -683,7 +700,9 @@ $('fbody').addEventListener('click',e=>{const b=e.target.closest('button')||(k=>
   if(b.dataset.go2){const k=b.closest('.deck'),go=()=>study(t?cardsIn(s,t):inSub(s),b.dataset.go2==='all',t||s);if(!k||calm.matches)return go();if(k.classList.contains('open'))return;k.classList.add('open');return setTimeout(()=>{go();k.classList.remove('open')},260)}
   if('new' in b.dataset)return cardForm(null,s,t);
   if('grip' in b.dataset)return;
-  if(b.id==='o-sort'){deckSet(fdeck.s,fdeck.t,{mv:null});renderCards();toast('Sorted easiest to hardest');return $('o-sel').focus()}
+  if(b.id==='f-all'){const L=cardsIn(fdeck.s,fdeck.t),all=L.every(c=>unfold.has(c.id));for(const c of L)all?unfold.delete(c.id):unfold.add(c.id);for(const x of $('fbody').querySelectorAll('.fc'))setFold(x,!all);b.textContent=all?'Open all':'Close all';return}
+  if(b.dataset.fold){const id=b.dataset.fold,on=!unfold.has(id);on?unfold.add(id):unfold.delete(id);setFold(b.closest('.fc'),on);const f=$('f-all');if(f)f.textContent=cardsIn(fdeck.s,fdeck.t).every(c=>unfold.has(c.id))?'Close all':'Open all';return}
+  if(b.id==='o-sort'){ordOpen=true;deckSet(fdeck.s,fdeck.t,{mv:null});renderCards();toast('Sorted easiest to hardest');return $('o-sel')?.focus()}
   const c=cardsIn(fdeck.s,fdeck.t).find(x=>x.id===(b.dataset.ced||b.dataset.crm));if(!c)return;
   if(b.dataset.ced)cardForm(c);else rmCard(c)});
 $('b-mix').onclick=()=>study(fsub?inSub(fsub):ORDER.flatMap(inSub),false,fsub||'All subjects');
