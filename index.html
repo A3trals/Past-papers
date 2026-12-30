@@ -236,10 +236,17 @@ body.studying{overflow:hidden}
 #s-end ul{list-style:none;margin:0 0 20px;padding:0;text-align:left;border-top:2px solid var(--ink)}#s-end li{padding:11px 2px;border-bottom:1px solid var(--line);overflow-x:auto}#s-end li p{margin:3px 0 0;color:var(--soft)}#s-end .acts{justify-content:center}
 #c-prev{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-height:52px;overflow-x:auto;font-size:16px}#c-prev hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 #fx{z-index:7}#toast{z-index:8}
-@media(max-width:560px){#views{display:flex}header #views button{flex:1;justify-content:center;padding-inline:10px}#week{gap:5px}#week b{font-size:16px}#pile{height:min(430px,100%)}.pg{padding:14px 15px 12px}#s-act button{flex:1;min-width:0}}
+@media(max-width:560px){#views{display:flex}header #views button{flex:1;justify-content:center;padding-inline:10px}#week{gap:5px}#week b{font-size:16px}#pile{height:min(500px,100%)}.pg{padding:14px 15px 12px}#s-act button{flex:1;min-width:0}}
 #study .stage,#card,#card *{user-select:none;-webkit-user-select:none}
 #s-end :focus,#s-end:focus{outline:none}
 #s-end button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ln.op{display:grid;grid-template-columns:1.75em 1fr;gap:.6em;align-items:baseline;text-align:left;font-weight:400}
+.ln.op>b{display:grid;place-items:center;height:1.75em;border-radius:.5em;background:light-dark(#ebeae7,#3b3a38);font-weight:700;font-size:.92em}
+.ln.op>div{min-width:0;overflow-x:auto;overflow-y:hidden;padding-block:3px}
+.ln.op.y>b{background:#1d7541;color:#fff}.ln.op.x>b{background:#a43420;color:#fff}
+.tx.long{text-align:left;font-size:clamp(17px,2.1vw,21px);line-height:1.42}.tx.long>div{width:100%;padding-block:6px}
+.tx.long .ln:first-child{font-weight:700}
 @media(max-width:460px){.grid label,.grid .w2{grid-column:span 3}.grid .w6{grid-column:1/-1}}
 </style>
 <main class="wrap c-only" id="cards"><div id="fbody"></div></main>
@@ -547,8 +554,11 @@ function logDay(k){const d={...(docs.get('fc-log')?.d||{})},t=today();d[t]=Math.
 const dayStr=o=>{const d=new Date;d.setDate(d.getDate()-o);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 function streak(){const d=docs.get('fc-log')?.d||{};let n=0,o=d[dayStr(0)]?0:1;while(d[dayStr(o)]){n++;o++}return n}
 // text with $maths$ and one paragraph per line
-function tex(s){const p=String(s??'').split('$');if(p.length%2===0)return esc(s);return p.map((x,i)=>{if(!(i%2))return esc(x);try{return katex.renderToString(x,{throwOnError:false,strict:false,maxExpand:200,maxSize:20})}catch{return esc('$'+x+'$')}}).join('')}
-const rich=s=>String(s??'').split('\n').filter(x=>x.trim()).map(x=>`<div class="ln">${tex(x)}</div>`).join('');
+function tex(s){const p=String(s??'').split('$');if(p.length%2===0)return esc(s);return p.map((x,i)=>{if(!(i%2))return esc(i?x.replace(/^[.,;:?!)]+/,''):x);const e=(p[i+1].match(/^[.,;:?!)]+/)||[''])[0];try{return katex.renderToString(x+(e?`\\text{${e}}`:''),{throwOnError:false,strict:false,maxExpand:200,maxSize:20})}catch{return esc('$'+x+'$'+e)}}).join('')}
+const rich=s=>String(s??'').split('\n').filter(x=>x.trim()).map(x=>{const m=x.match(/^\s*\(?([A-E])\s*(?:[.)]|(✅|❌|✓|✗))\s*(.+)$/u);if(!m)return`<div class="ln">${tex(x)}</div>`;const g=m[2]?/✅|✓/.test(m[2])?'y':'x':'';return`<div class="ln op ${g}"><b>${m[1]}</b><div>${g?`<span class="vh">${g==='y'?'Right.':'Wrong.'} </span>`:''}${tex(m[3])}</div></div>`}).join('');
+const isLong=s=>String(s??'').split('\n').filter(x=>x.trim()).length>3||String(s??'').length>220;
+function fit(){for(const t of document.querySelectorAll('#card .tx')){t.style.fontSize='';let z=parseFloat(getComputedStyle(t).fontSize);while(z>15&&t.scrollHeight>t.clientHeight+1)t.style.fontSize=--z+'px'}}
+addEventListener('resize',()=>{if(S)fit()});
 const add=(tag,o)=>new Promise((y,n)=>{const e=Object.assign(document.createElement(tag),o,{onload:y,onerror:()=>{e.remove();n()}});document.head.append(e)});
 async function loadCards(){if(fcReady>0)return;fcReady=1;renderCards();
   try{await Promise.all([add('link',{rel:'stylesheet',href:'katex/katex.min.css'}),add('script',{src:'cards.js?v=25cbe0ff'}),add('script',{src:'katex/katex.min.js'}).then(()=>add('script',{src:'katex/mhchem.min.js'}))]);fcReady=2}catch{fcReady=-1}
@@ -617,7 +627,8 @@ function next(){
   if(!S.q.length)return finish();
   const c=S.q[0],v=box(c);S.on=false;S.busy=false;
   $('s-bar').firstElementChild.style.width=100*S.done/S.n+'%';$('s-n').textContent=`${S.done} of ${S.n}`;$('s-undo').hidden=!S.hist.length;
-  $('s-mid').innerHTML=`<div id="pile" class="t${v}">${S.q.length>2?'<div class="under u2"></div>':''}${S.q.length>1?'<div class="under u1"></div>':''}<div id="card" class="deal" tabindex="0" role="button" aria-label="Flashcard. Press to flip"><span class="tag" id="tagy" aria-hidden="true">Got it</span><span class="tag" id="tagn" aria-hidden="true">Not yet</span><div id="flip"><div class="face f"><div class="pg"><div class="lbl"><small>${esc(c.t)}</small><small>${v?LV[v]:'New'}</small></div><div class="tx"><div>${rich(c.q)}</div></div><small style="text-align:center">Tap to flip</small></div></div><div class="face b" aria-hidden="true"><div class="pg"><div class="lbl"><small>Answer</small></div><div class="tx"><div>${rich(c.a)}</div></div></div></div></div></div></div>`;
+  $('s-mid').innerHTML=`<div id="pile" class="t${v}">${S.q.length>2?'<div class="under u2"></div>':''}${S.q.length>1?'<div class="under u1"></div>':''}<div id="card" class="deal" tabindex="0" role="button" aria-label="Flashcard. Press to flip"><span class="tag" id="tagy" aria-hidden="true">Got it</span><span class="tag" id="tagn" aria-hidden="true">Not yet</span><div id="flip"><div class="face f"><div class="pg"><div class="lbl"><small>${esc(c.t)}</small><small>${v?LV[v]:'New'}</small></div><div class="tx ${isLong(c.q)?'long':''}"><div>${rich(c.q)}</div></div><small style="text-align:center">Tap to flip</small></div></div><div class="face b" aria-hidden="true"><div class="pg"><div class="lbl"><small>Answer</small></div><div class="tx ${isLong(c.a)?'long':''}"><div>${rich(c.a)}</div></div></div></div></div></div></div>`;
+  fit();
   $('s-act').innerHTML='<button class="main" id="s-flip">Show answer<kbd>Space</kbd></button>';drag($('card'));$('card').focus({preventScroll:true})}
 function flip(){if(!S||S.busy||!S.q.length)return;S.on=!S.on;$('card').classList.toggle('on',S.on);$('card').querySelector('.b').setAttribute('aria-hidden',!S.on);$('card').querySelector('.f').setAttribute('aria-hidden',S.on);
   if(S.on&&!$('s-act').querySelector('.yes')){$('s-act').innerHTML='<button class="no" data-ans="0">Not yet<kbd>1</kbd></button><button class="yes" data-ans="1">Got it<kbd>2</kbd></button>'}
