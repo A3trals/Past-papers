@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="6624d7fbbe">
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="adf73a51cd">
 <title>Past paper tracker</title>
 <meta name="description" content="Tracker for HSC past papers: topics, scores and levels.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -298,7 +298,7 @@ body.studying{overflow:hidden}
 <ul id="list" style="margin-top:14px"></ul>
 <p style="text-align:center"><button id="more" hidden>Show more</button></p>
 </main>
-<footer><div class="wrap"><a href="https://www.thsconline.net/s/" target="_blank" rel="noopener">THSC Online</a><a href="https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers" target="_blank" rel="noopener">NESA exam papers</a><button id="b-copy">Copy a backup</button><button id="b-out">Sign out</button><button id="b-restore" hidden></button><span>To restore a backup, paste it into Paste from THSC. Version: 30 Dec, 10:14 pm.</span></div></footer>
+<footer><div class="wrap"><a href="https://www.thsconline.net/s/" target="_blank" rel="noopener">THSC Online</a><a href="https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers" target="_blank" rel="noopener">NESA exam papers</a><button id="b-copy">Copy a backup</button><button id="b-out">Sign out</button><button id="b-restore" hidden></button><span>To restore a backup, paste it into Paste from THSC. Version: 30 Dec, 10:24 pm.</span></div></footer>
 
 <datalist id="subs"></datalist><datalist id="schools"></datalist>
 <dialog id="d-edit" aria-labelledby="e-h"><form id="e-form"><div class="eh"><h2 id="e-h">Add a paper</h2><label class="tmin" title="Minutes taken"><svg viewBox="0 0 20 22" aria-hidden="true"><circle cx="10" cy="13" r="7.500"/><path d="M10 13V8.500M7.500 1.500h5M10 1.500v4M15.800 6l1.500-1.500"/></svg><span class="sr">Minutes taken</span><input id="e-mins" type="number" min="0" placeholder="0">min</label></div><div class="grid">
@@ -575,7 +575,12 @@ const FT=Object.fromEntries(ORDER.map(s=>[s,[...(TOPICS[s]||['Language technique
 let view='papers',fsub='Maths Advanced',fdeck=null,S=null,fcReady=0,flT=0,cEdit=null;
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const pid=(s,t)=>`fc-p-${FK[s]}-${slug(t)}`,prog=(s,t)=>docs.get(pid(s,t))?.s||{};
-const cardsIn=(s,t)=>{const p=prog(s,t),b=(window.CARDS?.[s]?.[t]||[]).map((c,i)=>({id:'b'+i,q:c[0],a:c[1],s,t})),m=[...docs.values()].filter(d=>d.kind==='fcc'&&d.subject===s&&d.topic===t).sort((x,y)=>x.id<y.id?-1:1).map(d=>({id:d.id,q:d.q,a:d.a,s,t,own:1}));const L=[...b,...m].filter(c=>p[c.id]!==-1),o=docs.get(pid(s,t))?.r;if(!o)return L;const k=c=>{const i=o.indexOf(c.id);return i<0?1e6:i};return L.sort((x,y)=>k(x)-k(y))};
+// easiest to hardest: by the question number on the card's first line, then its part, then the newest year first. Cards without a number go last
+const hard0=c=>{const l=String(c.q||'').trim().split('\n')[0],m=l.match(/\bQ(?:uestion)?\.?\s*(\d{1,2})(?:\s*\(([a-z])\)|([a-z])(?![a-z]))?(?:\s*\(?([ivx]+)\)?(?![a-z]))?/i);return[m?+m[1]:999,m?((m[2]||m[3]||'').toLowerCase().charCodeAt(0)||0):0,-(l.match(/\b(?:19|20)\d\d\b/)?.[0]||0),['i','ii','iii','iv','v','vi','vii','viii','ix','x'].indexOf((m?.[4]||'').toLowerCase())]};
+const byHard=(a,b)=>{const x=hard0(a),y=hard0(b);for(let i=0;i<4;i++)if(x[i]!==y[i])return x[i]-y[i];return 0};
+const cardsIn=(s,t)=>{const p=prog(s,t),b=(window.CARDS?.[s]?.[t]||[]).map((c,i)=>({id:'b'+i,q:c[0],a:c[1],s,t})),m=[...docs.values()].filter(d=>d.kind==='fcc'&&d.subject===s&&d.topic===t).sort((x,y)=>x.id<y.id?-1:1).map(d=>({id:d.id,q:d.q,a:d.a,s,t,own:1}));const L=[...b,...m].filter(c=>p[c.id]!==-1),o=docs.get(pid(s,t))?.mv;L.sort(byHard);if(!o)return L;
+  // cards you moved keep their place, and each other card goes where it is out of order with the fewest cards
+  const out=o.map(id=>L.find(c=>c.id===id)).filter(Boolean);for(const c of L)if(!o.includes(c.id)){const h=out.map(x=>byHard(c,x)<0?-1:1);let at=0,k=h.filter(v=>v>0).length,best=k;h.forEach((v,i)=>{k-=v;if(k<best||k===best&&v>0){best=k;at=i+1}});out.splice(at,0,c)}return out};
 const inSub=s=>FT[s].flatMap(t=>cardsIn(s,t)),box=c=>prog(c.s,c.t)[c.id]?.[0]||0;
 function fst(cs){const now=Date.now();let due=0,nw=0,sum=0;for(const c of cs){const e=prog(c.s,c.t)[c.id];if(!e)nw++;else{sum+=e[0];if(e[1]<=now)due++}}return{n:cs.length,due,nw,sum,p:pc(sum,5*cs.length)}}
 // progress is written shortly after you stop answering, so a long session uses few saves
@@ -631,7 +636,7 @@ function deckBox(title,cs,s,t,i){const x=fst(cs),r=x.due+x.nw,a=`data-s="${esc(s
 <dl class="facts">${x.n?facts(s,t,x).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join(''):''}</dl>
 <p>${x.n?`${sayN(x.n,'card')}: ${[x.due&&x.due+' to review',x.nw&&x.nw+' new'].filter(Boolean).join(', ')||'all done for now'}`:'No cards yet'}</p>
 <div class="acts">${x.n?`<button class="${r?'main':''}" data-go2="${r?'study':'all'}" ${a} aria-label="${r?'Study':'Practise'} ${esc(title)}">${r?'Study':'Practise'}</button>`:t?`<button class="main" data-new ${a} aria-label="Add a card to ${esc(title)}">Add a card</button>`:''}${t?(x.n?`<button data-open ${a} aria-label="See the cards in ${esc(title)}">See cards</button>`:''):`<button data-sub ${a} aria-label="Topics in ${esc(title)}">Topics</button>`}</div></div></article>`}
-const OM={rand:'Random',mine:'My order',new:'Newest first',hard:'Hardest first'},OD={rand:'Shuffled every time you study.',mine:'The order of the list below. Drag the dots to change it.',new:'The cards you added last come first.',hard:'The cards you know least come first.'};
+const OM={rand:'Random',mine:'My order',new:'Newest first',hard:'Hardest first'},OD={rand:'Shuffled every time you study.',mine:'Easiest to hardest by question number, newest year first. Drag the dots to move a card.',new:'The cards you added last come first.',hard:'The cards you know least come first.'};
 const omode=(s,t)=>{const o=docs.get(pid(s,t))?.o;return OM[o]?o:'rand'};
 let moving=null;
 function renderCards(){
@@ -646,7 +651,7 @@ function renderCards(){
   else if(fcReady!==2)h='<div class="empty">Loading cards</div>';
   else if(fdeck){const L=cardsIn(fdeck.s,fdeck.t),y=fst(L),a=`data-s="${esc(fdeck.s)}" data-t="${esc(fdeck.t)}"`;
     h=`<div id="fb-top"><button id="f-back">‹ All topics</button><h2 tabindex="-1">${esc(fdeck.t)}</h2><span class="acts">${y.due+y.nw?`<button class="main" data-go2="study" ${a}>Study ${Math.min(20,y.due+y.nw)}</button>`:''}${L.length?`<button data-go2="all" ${a}>Practise all</button>`:''}<button data-new ${a}>Add a card</button></span></div>
-${L.length>1?`<div id="ordr"><label>Card order when studying<select id="o-sel">${Object.entries(OM).map(([k,v])=>`<option value="${k}"${k===omode(fdeck.s,fdeck.t)?' selected':''}>${v}</option>`).join('')}</select></label><p class="d">${OD[omode(fdeck.s,fdeck.t)]}</p></div>`:''}<div>${L.map(c=>`<div class="fc${L.length>1?' mv':''}" data-c="${esc(c.id)}">${L.length>1?`<button class="grip" data-grip aria-label="Move this card. Drag it, or use the up and down arrow keys"><svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="4" r="1.7"/><circle cx="9" cy="4" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="16" r="1.7"/><circle cx="9" cy="16" r="1.7"/></svg></button>`:''}<div>${rich(c.q)}<div class="pips" role="img" aria-label="Learnt ${box(c)} of 5 steps">${[1,2,3,4,5].map(i=>`<i class="${box(c)>=i?'on':''}"></i>`).join('')}</div></div><div>${rich(c.a)}</div><div class="go"><button data-ced="${esc(c.id)}">Edit</button><button data-crm="${esc(c.id)}">Remove</button></div></div>`).join('')||'<div class="empty">No cards yet. Add your first one.</div>'}</div>`}
+${L.length>1?`<div id="ordr"><label>Card order when studying<select id="o-sel">${Object.entries(OM).map(([k,v])=>`<option value="${k}"${k===omode(fdeck.s,fdeck.t)?' selected':''}>${v}</option>`).join('')}</select></label><p class="d">${OD[omode(fdeck.s,fdeck.t)]}</p>${docs.get(pid(fdeck.s,fdeck.t))?.mv?'<button id="o-sort">Sort easiest to hardest</button>':''}</div>`:''}<div>${L.map(c=>`<div class="fc${L.length>1?' mv':''}" data-c="${esc(c.id)}">${L.length>1?`<button class="grip" data-grip aria-label="Move this card. Drag it, or use the up and down arrow keys"><svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="4" r="1.7"/><circle cx="9" cy="4" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="16" r="1.7"/><circle cx="9" cy="16" r="1.7"/></svg></button>`:''}<div>${rich(c.q)}<div class="pips" role="img" aria-label="Learnt ${box(c)} of 5 steps">${[1,2,3,4,5].map(i=>`<i class="${box(c)>=i?'on':''}"></i>`).join('')}</div></div><div>${rich(c.a)}</div><div class="go"><button data-ced="${esc(c.id)}">Edit</button><button data-crm="${esc(c.id)}">Remove</button></div></div>`).join('')||'<div class="empty">No cards yet. Add your first one.</div>'}</div>`}
   else h=`<div id="decks">${fsub?FT[fsub].map((t,i)=>deckBox(t,cardsIn(fsub,t),fsub,t,i)).join(''):ORDER.map((s,i)=>deckBox(s,inSub(s),s,0,i)).join('')}</div>`;
   const D=fcReady===2&&!fdeck;
   if(el._h!==h||D&&deal){el.innerHTML=el._h=h;
@@ -658,7 +663,7 @@ ${L.length>1?`<div id="ordr"><label>Card order when studying<select id="o-sel">$
 $('fbody').addEventListener('pointermove',e=>{const d=e.pointerType==='mouse'&&!calm.matches&&e.target.closest('.deck');if(!d)return;const b=d.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;d.style.setProperty('--ry',(x-.5)*9+'deg');d.style.setProperty('--rx',(.5-y)*8+'deg');d.style.setProperty('--mx',x*100+'%');d.style.setProperty('--my',y*100+'%')});
 $('fbody').addEventListener('pointerout',e=>{const d=e.target.closest('.deck');if(d&&!d.contains(e.relatedTarget))for(const k of['--rx','--ry'])d.style.removeProperty(k)});
 // moving a card by its dots saves your own order and switches the deck to it
-function saveOrder(){const{s,t}=fdeck,was=omode(s,t);deckSet(s,t,{r:[...$('fbody').querySelectorAll('.fc')].map(x=>x.dataset.c),o:'mine'});if(was!=='mine')toast('This deck now uses My order')}
+function saveOrder(){const{s,t}=fdeck,was=omode(s,t);deckSet(s,t,{mv:[...$('fbody').querySelectorAll('.fc')].map(x=>x.dataset.c),o:'mine'});if(was!=='mine')toast('This deck now uses My order')}
 $('fbody').addEventListener('change',e=>{if(e.target.id==='o-sel'){deckSet(fdeck.s,fdeck.t,{o:e.target.value});renderCards();$('o-sel').focus()}});
 $('fbody').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip]');if(!g||e.button)return;moving={el:g.closest('.fc'),y:e.clientY,id:e.pointerId,did:false};$('fbody').setPointerCapture(e.pointerId);moving.el.classList.add('held');e.preventDefault()});
 $('fbody').addEventListener('pointermove',e=>{const m=moving;if(!m||e.pointerId!==m.id)return;const el=m.el,hop=(o,n)=>{const a=el.offsetTop;o[n?'after':'before'](el);m.y+=el.offsetTop-a;m.did=true};
@@ -678,6 +683,7 @@ $('fbody').addEventListener('click',e=>{const b=e.target.closest('button')||(k=>
   if(b.dataset.go2){const k=b.closest('.deck'),go=()=>study(t?cardsIn(s,t):inSub(s),b.dataset.go2==='all',t||s);if(!k||calm.matches)return go();if(k.classList.contains('open'))return;k.classList.add('open');return setTimeout(()=>{go();k.classList.remove('open')},260)}
   if('new' in b.dataset)return cardForm(null,s,t);
   if('grip' in b.dataset)return;
+  if(b.id==='o-sort'){deckSet(fdeck.s,fdeck.t,{mv:null});renderCards();toast('Sorted easiest to hardest');return $('o-sel').focus()}
   const c=cardsIn(fdeck.s,fdeck.t).find(x=>x.id===(b.dataset.ced||b.dataset.crm));if(!c)return;
   if(b.dataset.ced)cardForm(c);else rmCard(c)});
 $('b-mix').onclick=()=>study(fsub?inSub(fsub):ORDER.flatMap(inSub),false,fsub||'All subjects');
@@ -693,6 +699,8 @@ $('c-form').onsubmit=e=>{e.preventDefault();const c=cEdit,s=$('c-s').value,t=$('
   const id=c?.own?c.id:'fc-c-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),was=c&&prog(c.s,c.t)[c.id];
   if(c&&(c.id!==id||c.s!==s||c.t!==t)){setCard(c.s,c.t,c.id,c.own?undefined:-1);if(was)setCard(s,t,id,was)}
   keep(id,{kind:'fcc',name:'Flashcard',subject:s,topic:t,q,a});
+  // a card whose question number changed goes back to its sorted place
+  {const v=docs.get(pid(s,t))?.mv;if(v&&c&&(c.id!==id||byHard(c,{q})))deckSet(s,t,{mv:v.filter(x=>x!==id&&x!==c.id)})}
   toast(c?'Card saved':'Card added to '+t);renderCards();if(c)$('d-card').close();else{$('c-q').value=$('c-a').value='';prevC();$('c-q').focus()}};
 // ---------- studying
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
