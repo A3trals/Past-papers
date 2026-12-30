@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU"><head><meta charset="utf-8">
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="18f2fdfa44">
 <title>Past paper tracker</title>
 <meta name="description" content="Tracker for HSC past papers: topics, scores and levels.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -592,10 +592,9 @@ const lead=o=>{if(/^step \d+:/i.test(o))return`<b>${tex(o)}</b>`;const m=o.match
 function rich(s){
   const out=[];let op=null;
   // $$...$$ is a line of maths on its own, "* " a dot point, [diagram: name] a picture from the diagrams folder
-  for(const raw of String(s??'').replace(/\$\$([\s\S]+?)\$\$/g,(_,x)=>'\n\u0001'+x.replace(/\s*\n\s*/g,' ')+'\n').split('\n')){
+  for(const raw of String(s??'').replace(/\\?[\[(]\s*diagram\s*:\s*([a-z0-9-]+)\s*\\?[\])][.]?/gi,(_,n)=>'\n\u0002'+n.toLowerCase()+'\n').replace(/\$\$([\s\S]+?)\$\$/g,(_,x)=>'\n\u0001'+x.replace(/\s*\n\s*/g,' ')+'\n').split('\n')){
     const x=raw.trim();if(!x){op=null;continue}
-    const dg=x.match(/^\[diagram:\s*([a-z0-9-]+)\]$/i);
-    if(dg){op=null;out.push({h:`<div class="ln dgm"><img src="diagrams/${dg[1].toLowerCase()}.svg" alt="Diagram: ${dg[1].replace(/-/g,' ')}"></div>`});continue}
+    if(x[0]==='\u0002'){const n=x.slice(1),h=DG[n]?`<div class="ln dgm"><img src="${DG[n]}" alt="Diagram: ${n.replace(/-/g,' ')}"></div>`:`<div class="ln">Diagram “${esc(n)}” not found</div>`;op=null;out.push({h});continue}
     if(x[0]==='\u0001'){let k;try{k=katex.renderToString(x.slice(1),{displayMode:true,throwOnError:false,strict:false,maxExpand:200,maxSize:20})}catch{k=esc(x.slice(1))}op=null;out.push({h:`<div class="ln eq">${k}</div>`});continue}
     const li=x.match(/^[*•-]\s+(.+)$/);if(li){op=null;out.push({h:`<div class="ln li">${tex(li[1])}</div>`});continue}
     const m=x.match(/^\(?([A-E])\s*(?:[.):]\s*(✅|❌|✓|✗)?|(✅|❌|✓|✗))\s*(.+)$/u);
@@ -608,8 +607,8 @@ function rich(s){
 function fit(){const lo=innerWidth<=560?16:17;for(const t of document.querySelectorAll('#card .tx')){t.style.fontSize='';let z=parseFloat(getComputedStyle(t).fontSize);while(z>lo&&t.scrollHeight>t.clientHeight+1)t.style.fontSize=--z+'px';for(const l of t.querySelectorAll('.ln,.ln.op>div'))l.classList.toggle('wide',l.scrollWidth>l.clientWidth+2);t.onscroll=()=>more(t);more(t)}}
 const more=t=>t.parentNode.classList.toggle('more',t.scrollHeight-t.clientHeight-t.scrollTop>4);
 document.fonts?.addEventListener('loadingdone',()=>{if(S)fit()});
-// a diagram that can't load leaves its name instead of a broken picture
-document.addEventListener('error',e=>{if(e.target.closest?.('.dgm'))e.target.parentNode.textContent=e.target.alt+' (not found)'},true);
+// pictures for [diagram: name], built into the page from the diagrams folder
+const DG={"rhombus": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20480%20400%22%20width%3D%22480%22%20height%3D%22400%22%20role%3D%22img%22%3E%3Ctitle%3ERhombus%20with%20corners%20O%2C%20z%2C%20z%2Bw%20and%20w%2C%20and%20diagonals%20crossing%20at%2090%20degrees%3C/title%3E%0A%3Cstyle%3E%0A.l%7Bstroke%3A%231e1d1c%3Bfill%3Anone%3Bstroke-width%3A2.6%3Bstroke-linejoin%3Around%3Bstroke-linecap%3Around%7D.g%7Bstroke%3A%23a8a7a6%7D.f%7Bfill%3A%23dddbd8%7D.t%7Bfill%3A%231e1d1c%3Bfont%3Aitalic%2025px%20%22Times%20New%20Roman%22%2CTimes%2Cserif%7D.n%7Bfont-style%3Anormal%7D.p%7Bfill%3A%231e1d1c%7D%0A%40media%28prefers-color-scheme%3Adark%29%7B.l%7Bstroke%3A%23f0eeeb%7D.g%7Bstroke%3A%236d6b68%7D.f%7Bfill%3A%234b4947%7D.t%2C.p%7Bfill%3A%23f3f1ef%7D%7D%0A%3C/style%3E%0A%3Cpath%20class%3D%22l%20g%22%20stroke-width%3D%221.6%22%20stroke-dasharray%3D%222%207%22%20d%3D%22M%20203.500%2019.800%20A%20240%20240%200%200%201%20203.500%20380.200%22/%3E%0A%3Cpath%20class%3D%22f%22%20d%3D%22M45%20200%20225%20200%20225%2041.300Z%22/%3E%0A%3Cpath%20class%3D%22l%22%20d%3D%22M45%20200%20225%2041.300%20405%20200%20225%20358.700Z%22/%3E%0A%3Cpath%20class%3D%22l%22%20stroke-dasharray%3D%228%206%22%20d%3D%22M225%20200H405M225%20200V358.700%22/%3E%0A%3Cpath%20class%3D%22l%22%20d%3D%22M45%20200H225V41.300%22/%3E%0A%3Cpath%20class%3D%22l%22%20stroke-width%3D%222%22%20d%3D%22M207%20200V182H225%22/%3E%0A%3Ccircle%20class%3D%22p%22%20cx%3D%2245%22%20cy%3D%22200%22%20r%3D%224.500%22/%3E%3Ccircle%20class%3D%22p%22%20cx%3D%22225%22%20cy%3D%2241.300%22%20r%3D%224.500%22/%3E%3Ccircle%20class%3D%22p%22%20cx%3D%22405%22%20cy%3D%22200%22%20r%3D%224.500%22/%3E%3Ccircle%20class%3D%22p%22%20cx%3D%22225%22%20cy%3D%22358.700%22%20r%3D%224.500%22/%3E%0A%3Ctext%20class%3D%22t%22%20x%3D%2216%22%20y%3D%22208%22%3EO%3C/text%3E%3Ctext%20class%3D%22t%22%20x%3D%22219%22%20y%3D%2228%22%3Ez%3C/text%3E%3Ctext%20class%3D%22t%22%20x%3D%22217%22%20y%3D%22388%22%3Ew%3C/text%3E%3Ctext%20class%3D%22t%22%20x%3D%22414%22%20y%3D%22208%22%3Ez%3Ctspan%20class%3D%22n%22%3E%20%2B%20%3C/tspan%3Ew%3C/text%3E%0A%3Ctext%20class%3D%22t%20n%22%20x%3D%22116%22%20y%3D%22112%22%3E1%3C/text%3E%3Ctext%20class%3D%22t%20n%22%20x%3D%22328%22%20y%3D%22112%22%3E1%3C/text%3E%3Ctext%20class%3D%22t%20n%22%20x%3D%22116%22%20y%3D%22304%22%3E1%3C/text%3E%3Ctext%20class%3D%22t%20n%22%20x%3D%22328%22%20y%3D%22304%22%3E1%3C/text%3E%0A%3Ctext%20class%3D%22t%22%20x%3D%22235%22%20y%3D%22132%22%3Ed%3C/text%3E%0A%3Cg%20class%3D%22t%20n%22%20text-anchor%3D%22middle%22%20font-size%3D%2221%22%3E%3Ctext%20x%3D%22135%22%20y%3D%22226%22%20class%3D%22t%20n%22%20style%3D%22font-size%3A21px%22%3E3%3C/text%3E%3Ctext%20x%3D%22135%22%20y%3D%22251%22%20class%3D%22t%20n%22%20style%3D%22font-size%3A21px%22%3E4%3C/text%3E%3C/g%3E%3Cpath%20class%3D%22l%22%20stroke-width%3D%221.600%22%20style%3D%22stroke-width%3A1.6%22%20d%3D%22M127%20231H143%22/%3E%0A%3C/svg%3E%0A"};
 addEventListener('resize',()=>{if(S)fit()});
 const add=(tag,o)=>new Promise((y,n)=>{const e=Object.assign(document.createElement(tag),o,{onload:y,onerror:()=>{e.remove();n()}});document.head.append(e)});
 async function loadCards(){if(fcReady>0)return;fcReady=1;renderCards();
@@ -755,6 +754,12 @@ function drag(el){let x0=null,y0=0,dx=0;
   el.onpointerup=end;el.onpointercancel=end}
 try{const s=localStorage.getItem(KEY+'-fs');if(s!=null&&(s===''||FK[s]))fsub=s}catch{}
 
+
+// ---------- keeping the page up to date: when a newer version is live, load it as soon as nothing is in the middle of being done
+{const cur=document.querySelector('meta[name=build]')?.content;let seen=0;
+const check=async()=>{if(!cur||Date.now()-seen<6e4)return;seen=Date.now();try{const t=await(await fetch(location.pathname+location.search,{cache:'no-cache'})).text(),n=t.match(/<meta name="build" content="(\w+)">/)?.[1];if(n&&n!==cur)swap(n)}catch{}};
+const swap=n=>{if(S||moving||document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select'))return void setTimeout(swap,5e3,n);let was;try{was=sessionStorage.getItem('build');sessionStorage.setItem('build',n)}catch{return}if(was===n)return;flush();setTimeout(()=>location.reload(),600)};
+if(location.protocol.startsWith('http')){check();setInterval(()=>{if(!document.hidden)check()},3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}}
 // ---------- list actions
 $('list').addEventListener('change',e=>{
   const id=e.target.closest('li')?.dataset.id;if(!id)return;const p={...get(id)};
