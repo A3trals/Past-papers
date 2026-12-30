@@ -540,7 +540,7 @@ const get=id=>docs.get(id)||BASE.get(id);
 // Built-in cards live in cards.js. Saved with the papers, one document per topic: id "fc-p-<subject>-<topic>", s = {card: [box, due time]}.
 // Box 0 to 5: each correct answer when a card is ready moves it up a box and it waits longer before coming back.
 const FK={'Maths Advanced':'mxa','Maths Extension 1':'mx1','Maths Extension 2':'mx2','Chemistry':'chem','Physics':'phys','English':'eng'},GAP=[0,1,3,7,14,30],DAY=864e5;
-const FT=Object.fromEntries(ORDER.map(s=>[s,TOPICS[s]||['Language techniques','Poetry and drama','Film and visual techniques','Essay writing','Creative and discursive writing','My quotes']]));
+const FT=Object.fromEntries(ORDER.map(s=>[s,[...(TOPICS[s]||['Language techniques','Poetry and drama','Film and visual techniques','Essay writing','Creative and discursive writing','My quotes']),'Mixed']]));
 let view='papers',fsub='Maths Advanced',fdeck=null,S=null,fcReady=0,flT=0,cEdit=null;
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const pid=(s,t)=>`fc-p-${FK[s]}-${slug(t)}`,prog=(s,t)=>docs.get(pid(s,t))?.s||{};
