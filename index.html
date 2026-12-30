@@ -29,7 +29,7 @@ body.locked{overflow:hidden}
 #b-auth:disabled{opacity:.6;cursor:default}
 #g-m:not(:empty){margin-top:14px;color:var(--ink)}
 </style></head><body class="locked">
-<div id="gate" role="dialog" aria-modal="true" aria-labelledby="g-h"><div class="gc"><h2 id="g-h">Past paper tracker</h2><p id="g-p">Sign in to see your papers. Your topics, scores and levels stay the same on every device.</p><button id="b-auth" disabled>Checking your sign-in</button><p id="g-m" role="alert"></p></div></div>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="g-h"><div class="gc"><h2 id="g-h">Past paper tracker</h2><p id="g-p">Sign in to see your papers and flashcards. Your progress stays the same on every device.</p><button id="b-auth" disabled>Checking your sign-in</button><p id="g-m" role="alert"></p></div></div>
 <style>
 header{background:var(--desk);color:var(--on);padding-block:clamp(40px,6vw,72px) clamp(32px,4vw,48px)}
 .top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}
@@ -39,23 +39,26 @@ h1{font-size:clamp(32px,5vw,46px)}
 header button{background:transparent;border-color:var(--on2);color:var(--on)}
 header button.main{background:#fff;color:#3f3e3d}
 header :focus-visible{outline-color:var(--on)}
-#desk{margin-top:20px}
+#desk,#fhead{margin-top:20px}
 .dh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:12px}.dh b{font-size:21px}.dh span{font-size:15px;color:var(--on2)}
 .yrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px}.yrs.big{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 header .yr{display:block;align-self:start;text-align:left;padding:12px 14px 13px;border:0;border-radius:12px;background:var(--sheet);color:var(--on);line-height:1.3;transition:transform .15s}
 header .yr:hover{transform:translateY(-2px)}header .yr[aria-pressed=true]{background:#fff;color:#262524}
 .yr b{display:block;font-size:19px}.yr small{font-size:14px;font-weight:400}
 .yr i{display:flex;height:6px;border-radius:3px;margin-top:9px;overflow:hidden;background:light-dark(#0000001f,#ffffff30)}.yr[aria-pressed=true] i{background:#0000001f}.yr u{background:currentColor}.yr u+u{opacity:.45}
-#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
-#tabs button{min-height:44px;padding:8px 15px;border:0;background:var(--sheet);color:var(--on)}
-#tabs button[aria-selected=true]{background:#fff;color:#262524;box-shadow:0 2px 0 var(--on2)}
+#tabs,#ftabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
+#tabs button,#ftabs button{min-height:44px;padding:8px 15px;border:0;background:var(--sheet);color:var(--on)}
+#tabs button[aria-selected=true],#ftabs button[aria-selected=true]{background:#fff;color:#262524;box-shadow:0 2px 0 var(--on2)}
 #tabs small{font-weight:400;font-size:13px;margin-left:5px}
 </style>
 <header><div class="wrap">
-<div class="top"><div><h1>Past paper tracker</h1><p id="sum">Your papers from THSC Online and NESA</p></div>
+<div id="views" role="group" aria-label="Section"><button data-v="papers" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.500h7l3.500 3.500v11.500H5z"/><path d="M7.500 11.500l1.800 1.800 3.200-3.800"/></svg>Tracker</button><button data-v="cards" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.500" y="6.500" width="12" height="10" rx="1.500"/><path d="M6 3.500h10a1.500 1.500 0 0 1 1.500 1.500v8"/></svg>Flashcards</button></div>
+<div class="top c-only"><div><h1>Flashcards</h1><p id="fsum"></p></div><div class="acts"><button class="main" id="b-mix">Study a mix</button><button id="b-newc">Add a card</button></div></div>
+<div id="ftabs" class="c-only" role="tablist" aria-label="Flashcard subjects"></div><div id="fhead" class="c-only"></div>
+<div class="top t-only"><div><h1>Past paper tracker</h1><p id="sum">Your papers from THSC Online and NESA</p></div>
 <div class="acts"><button class="main" id="b-paste">Paste from THSC</button><button id="b-add">Add a paper</button><button id="b-pick">Pick one for me</button></div></div>
-<div id="tabs" role="tablist" aria-label="Subjects"></div>
-<div id="desk" role="tabpanel" aria-label="Papers in this subject"></div>
+<div id="tabs" class="t-only" role="tablist" aria-label="Subjects"></div>
+<div id="desk" class="t-only" role="tabpanel" aria-label="Papers in this subject"></div>
 </div></header>
 <style>
 main{padding-block:clamp(32px,4vw,48px) 48px}
@@ -174,9 +177,73 @@ dialog h2{font-size:25px;margin-bottom:14px}
 ol{padding-left:22px;margin:0 0 16px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 10px 8px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);z-index:5}
 #toast button{background:transparent;color:inherit;border-color:currentColor}
+/* ---------- flashcards */
+#views{display:inline-flex;gap:4px;padding:4px;margin-bottom:26px;border-radius:14px;background:var(--sheet)}
+header #views button{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 18px;border:0;border-radius:10px;color:var(--on)}
+header #views button[aria-pressed=true]{background:#fff;color:#262524;box-shadow:0 2px 8px #00000038}
+#views svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+body:not(.v-cards) .c-only,body.v-cards .t-only{display:none!important}
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;max-width:560px}
+#week div{padding:9px 4px 8px;border-radius:10px;background:var(--sheet);text-align:center;line-height:1.25;font-size:13px}#week b{display:block;font-size:18px}
+#week .hit{background:#fff;color:#262524}#week .now{outline:2px solid var(--on);outline-offset:2px}
+#decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:34px 26px;padding-top:8px}
+.deck{position:relative;display:flex}
+.deck::before,.deck::after{content:"";position:absolute;inset:0;border-radius:14px;background:var(--m);border:1px solid var(--a);transition:transform .28s cubic-bezier(.2,1.4,.4,1)}
+.deck::before{transform:rotate(2.6deg) translateY(3px)}.deck::after{transform:rotate(-1.7deg) translateY(2px)}
+.deck:hover::before{transform:rotate(6deg) translate(12px,2px)}.deck:hover::after{transform:rotate(-5deg) translate(-10px,2px)}
+.deck>div{position:relative;z-index:1;flex:1;display:flex;border-radius:14px;padding-left:6px;background:var(--a);box-shadow:0 8px 18px -8px #00000059;transition:transform .28s cubic-bezier(.2,1.4,.4,1)}.deck:hover>div{transform:translateY(-5px)}
+.deck .in{flex:1;display:flex;flex-direction:column;padding:18px;min-height:186px;color:var(--ink)}
+.deck h3{margin:0 0 6px;font-size:19px;line-height:1.25;font-weight:750;letter-spacing:-.01em}.deck p{margin:0;font-size:14px;color:var(--soft)}
+.deck .pbar{margin:12px 0 16px}.deck .acts{margin-top:auto}
+.deck .acts button{background:var(--field);border-color:transparent;color:light-dark(#1e1d1c,#fff)}
+.t1 .acts button,.t2 .acts button,.t3 .acts button,.t4 .acts button{background:#ffffffb3}.t5 .acts button{background:#ffffff26}
+.deck .acts button.main{background:light-dark(#2b2a29,#e6e4e1);color:light-dark(#fff,#161514)}
+#fb-top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:22px}#fb-top h2{font-size:26px;flex:1 1 240px}
+.fc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px 22px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}.fc:first-child{border-top:2px solid var(--ink)}
+.fc>div{overflow-x:auto;overflow-y:hidden;padding-block:2px}.fc>div:first-child{font-weight:600}.fc .go{align-self:center}
+.pips{display:flex;gap:4px;margin-top:9px}.pips i{width:16px;height:6px;border-radius:3px;background:light-dark(#0000001c,#ffffff2b)}.pips .on{background:light-dark(#1c7443,#52c285)}
+@media(max-width:760px){.fc{grid-template-columns:minmax(0,1fr)}.fc .go{justify-content:flex-start}}
+/* studying */
+#study{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0,light-dark(#efedea,#383634),var(--bg) 70%);overflow:hidden}
+body.studying{overflow:hidden}
+#s-top{display:flex;align-items:center;gap:14px;padding:16px max(16px,4vw);width:100%;max-width:900px;margin:auto;margin-block:0}
+#s-bar{flex:1;height:10px;border-radius:5px;background:light-dark(#0000001f,#ffffff2b);overflow:hidden}#s-bar i{display:block;height:100%;width:0;border-radius:5px;background:light-dark(#1c7443,#52c285);transition:width .35s}
+#s-n{font-variant-numeric:tabular-nums;font-size:15px;font-weight:600}
+#s-mid{flex:1;min-height:0;display:grid;place-items:center;padding:8px 20px 20px;position:relative}
+#pile{position:relative;width:min(640px,100%);height:min(460px,100%);perspective:1600px}
+#pile .under{position:absolute;inset:0;border-radius:22px;background:var(--m);border:2px solid var(--a);opacity:.75}
+#pile .u1{transform:translateY(12px) scale(.965) rotate(1.2deg)}#pile .u2{transform:translateY(23px) scale(.93) rotate(-1.4deg);opacity:.45}
+#card{position:absolute;inset:0;touch-action:pan-y;cursor:pointer;border-radius:22px;outline-offset:6px;transform:translateX(var(--x,0)) rotate(var(--r,0deg))}
+#card.back0{transition:transform .25s}#card.deal{animation:deal .32s cubic-bezier(.2,1.2,.4,1)}@keyframes deal{from{transform:translateY(16px) scale(.95);opacity:.3}}
+#card.off{transition:transform .3s ease-in,opacity .3s;opacity:0}
+#flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.25,.5,1)}#card.on #flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;padding:7px;border-radius:22px;background:var(--m);box-shadow:0 0 0 1px var(--a),0 24px 50px -18px #0000006e;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden}
+.face.b{transform:rotateY(180deg)}
+.t5 .face{box-shadow:0 0 0 1px #b57bff,0 0 42px -6px #9a4dff}
+.pg{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:16px;background:light-dark(#fff,#242322);color:light-dark(#1e1d1c,#f3f1ef);color-scheme:inherit;padding:18px 22px 14px}
+.pg small{font-size:14px;color:light-dark(#5a5958,#b8b6b4)}.pg .lbl{display:flex;justify-content:space-between;gap:12px}
+.tx{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;text-align:center;font-size:clamp(19px,2.6vw,25px);line-height:1.5}.tx>div{margin:auto;padding:10px 2px;max-width:100%}.f .tx{font-weight:600}
+.tx .ln+.ln{margin-top:.55em}.tx .ln{overflow-x:auto;overflow-y:hidden;padding-block:3px}
+.katex{font-weight:400;font-size:1.12em!important}
+#card .tag{position:absolute;top:26px;z-index:2;padding:6px 16px;border-radius:10px;font-size:22px;font-weight:750;opacity:0;pointer-events:none;color:#fff}
+#tagy{left:26px;background:#1c7443;transform:rotate(-10deg)}#tagn{right:26px;background:#a3341f;transform:rotate(10deg)}
+#s-act{display:flex;justify-content:center;gap:12px;padding:14px 16px max(22px,env(safe-area-inset-bottom));min-height:92px}
+#s-act button{min-width:148px;min-height:54px;border-radius:14px;font-size:17px;border:0}
+#s-act .no{background:#a3341f;color:#fff}#s-act .yes{background:#1c7443;color:#fff}#s-act button:active{transform:scale(.96)}
+#s-act kbd{font:inherit;font-size:13px;font-weight:400;opacity:.85;margin-left:8px}@media(hover:none){#s-act kbd{display:none}}
+#combo{position:absolute;top:0;left:50%;transform:translateX(-50%);font-weight:750;font-size:17px;padding:5px 16px;border-radius:20px;background:linear-gradient(135deg,#ffe48a,#f7b91c);color:#3b2700;animation:pp .4s cubic-bezier(.2,1.8,.4,1);z-index:3;white-space:nowrap}@keyframes pp{from{transform:translateX(-50%) scale(.5);opacity:0}}
+#s-end{width:min(560px,100%);max-height:100%;overflow:auto;text-align:center;padding:10px}#s-end h2{font-size:36px;margin-bottom:10px}#s-end>p{margin:0 0 20px;color:var(--soft)}
+#s-end ul{list-style:none;margin:0 0 20px;padding:0;text-align:left;border-top:2px solid var(--ink)}#s-end li{padding:11px 2px;border-bottom:1px solid var(--line);overflow-x:auto}#s-end li p{margin:3px 0 0;color:var(--soft)}#s-end .acts{justify-content:center}
+#c-prev{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-height:52px;overflow-x:auto;font-size:16px}#c-prev hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+#fx{z-index:7}#toast{z-index:8}
+@media(max-width:560px){#views{display:flex}header #views button{flex:1;justify-content:center;padding-inline:10px}#week{gap:5px}#week b{font-size:16px}#pile{height:min(430px,100%)}.pg{padding:14px 15px 12px}#s-act button{flex:1;min-width:0}}
+#study .stage,#card,#card *{user-select:none;-webkit-user-select:none}
+#s-end :focus,#s-end:focus{outline:none}
+#s-end button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 @media(max-width:460px){.grid label,.grid .w2{grid-column:span 3}.grid .w6{grid-column:1/-1}}
 </style>
-<main class="wrap">
+<main class="wrap c-only" id="cards"><div id="fbody"></div></main>
+<main class="wrap t-only">
 <div id="pick" hidden></div>
 <div class="bar">
 <input id="f-q" type="search" placeholder="Search school, year or topic" aria-label="Search papers">
@@ -214,6 +281,10 @@ ol{padding-left:22px;margin:0 0 16px}
 <label class="w6">Copied papers<textarea id="p-text" rows="4" placeholder="Paste here"></textarea></label></div>
 <p id="p-msg" class="d" role="status"></p><div id="prev" hidden></div>
 <div class="end"><button type="button" data-close>Cancel</button><button class="main" id="p-go" disabled>Add papers</button></div></form></dialog>
+<dialog id="d-card" aria-labelledby="c-h"><form id="c-form"><h2 id="c-h">Add a card</h2><div class="grid"><label>Subject<select id="c-s"></select></label><label>Topic<select id="c-t"></select></label>
+<label class="w6">Front<textarea id="c-q" rows="2" required placeholder="The question"></textarea></label><label class="w6">Back<textarea id="c-a" rows="3" required placeholder="The answer"></textarea></label>
+<p class="d w6" style="grid-column:1/-1;margin:0">For maths, put it between dollar signs, like $x^2$ or $\frac{1}{2}$.</p><div id="c-prev"></div></div><div class="end"><button type="button" data-close>Close</button><button class="main">Save card</button></div></form></dialog>
+<section id="study" aria-label="Study session" hidden><div id="s-top"><button id="s-x">Exit</button><div id="s-bar"><i></i></div><span id="s-n"></span><button id="s-undo" hidden>Undo</button></div><div id="s-mid"></div><div id="s-act"></div></section>
 <div id="fx" aria-hidden="true" hidden></div><div id="live" class="sr" role="status"></div>
 <div id="toast" role="status" hidden></div>
 
@@ -251,7 +322,7 @@ const lab=u=>u===NESA||/thsconline\.[^/]+\/.*(\.html|#v)$/.test(u)?'Find':'Open'
 const docs=new Map,dirty=new Set,busy=new Set;let mode='wait',col=null,shown=60,pend=[],editId=null;
 const today=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 const ok=u=>/^https?:\/\//i.test(u||'');
-const all=()=>[...new Map([...BASE,...docs]).values()].filter(p=>!p.hidden);
+const all=()=>[...new Map([...BASE,...docs]).values()].filter(p=>!p.hidden&&!p.kind);
 const isDone=p=>p.status==='done'||p.status==='fixed';
 const pct=p=>p.score!=null&&p.total>0?Math.round(p.score/p.total*100):null;
 const num=v=>v===''||v==null||isNaN(v)?null:+v;
@@ -409,6 +480,7 @@ function filtered(){
 }
 const opts=(a,v)=>a.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
 function render(){
+  if(view==='cards')return renderCards();
   const ps=all(),subs=[...new Set(ps.map(p=>p.subject))].sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));
   if(cur()&&!subs.includes(cur()))$('f-sub').value='';
   const tb=subs.concat('').map(x=>`<button role="tab" data-tab="${esc(x)}" aria-selected="${x===cur()}" tabindex="${x===cur()?0:-1}">${esc(x?SHORT[x]||x:'All')}</button>`).join('');
@@ -456,11 +528,139 @@ function stack(){const L=$('list'),li=[...L.children];L.classList.remove('cols')
 let tt;function toast(msg,undo){const t=$('toast');t.textContent=msg;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();t.hidden=true};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,7000)}
 const get=id=>docs.get(id)||BASE.get(id);
 
+// ---------- flashcards
+// Built-in cards live in cards.js. Saved with the papers, one document per topic: id "fc-p-<subject>-<topic>", s = {card: [box, due time]}.
+// Box 0 to 5: each correct answer when a card is ready moves it up a box and it waits longer before coming back.
+const FK={'Maths Advanced':'mxa','Maths Extension 1':'mx1','Maths Extension 2':'mx2','Chemistry':'chem','Physics':'phys','English':'eng'},GAP=[0,1,3,7,14,30],DAY=864e5;
+const FT=Object.fromEntries(ORDER.map(s=>[s,TOPICS[s]||['Language techniques','Poetry and drama','Film and visual techniques','Essay writing','Creative and discursive writing','My quotes']]));
+let view='papers',fsub='Maths Advanced',fdeck=null,S=null,fcReady=0,flT=0,cEdit=null;
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const pid=(s,t)=>`fc-p-${FK[s]}-${slug(t)}`,prog=(s,t)=>docs.get(pid(s,t))?.s||{};
+const cardsIn=(s,t)=>{const p=prog(s,t),b=(window.CARDS?.[s]?.[t]||[]).map((c,i)=>({id:'b'+i,q:c[0],a:c[1],s,t})),m=[...docs.values()].filter(d=>d.kind==='fcc'&&d.subject===s&&d.topic===t).sort((x,y)=>x.id<y.id?-1:1).map(d=>({id:d.id,q:d.q,a:d.a,s,t,own:1}));return[...b,...m].filter(c=>p[c.id]!==-1)};
+const inSub=s=>FT[s].flatMap(t=>cardsIn(s,t)),box=c=>prog(c.s,c.t)[c.id]?.[0]||0;
+function fst(cs){const now=Date.now();let due=0,nw=0,sum=0;for(const c of cs){const e=prog(c.s,c.t)[c.id];if(!e)nw++;else{sum+=e[0];if(e[1]<=now)due++}}return{n:cs.length,due,nw,sum,v:lv(sum,5*cs.length),p:pc(sum,5*cs.length)}}
+// progress is written shortly after you stop answering, so a long session uses few saves
+function keep(id,d){docs.set(id,{...d,id,at:Date.now()});dirty.add(id);cache();clearTimeout(flT);flT=setTimeout(flush,2500)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+function setCard(s,t,id,e){const p={...prog(s,t)};if(e===undefined)delete p[id];else p[id]=e;keep(pid(s,t),{kind:'fcp',name:t,subject:s,s:p})}
+function logDay(k){const d={...(docs.get('fc-log')?.d||{})},t=today();d[t]=Math.max(0,(d[t]||0)+k);for(const x of Object.keys(d).sort().slice(0,-90))delete d[x];keep('fc-log',{kind:'fcl',name:'Days studied',subject:'All',d})}
+const dayStr=o=>{const d=new Date;d.setDate(d.getDate()-o);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+function streak(){const d=docs.get('fc-log')?.d||{};let n=0,o=d[dayStr(0)]?0:1;while(d[dayStr(o)]){n++;o++}return n}
+// text with $maths$ and one paragraph per line
+function tex(s){const p=String(s??'').split('$');if(p.length%2===0)return esc(s);return p.map((x,i)=>{if(!(i%2))return esc(x);try{return katex.renderToString(x,{throwOnError:false,strict:false,maxExpand:200,maxSize:20})}catch{return esc('$'+x+'$')}}).join('')}
+const rich=s=>String(s??'').split('\n').filter(x=>x.trim()).map(x=>`<div class="ln">${tex(x)}</div>`).join('');
+const add=(tag,o)=>new Promise((y,n)=>{const e=Object.assign(document.createElement(tag),o,{onload:y,onerror:()=>{e.remove();n()}});document.head.append(e)});
+async function loadCards(){if(fcReady>0)return;fcReady=1;renderCards();
+  try{await Promise.all([add('link',{rel:'stylesheet',href:'katex/katex.min.css'}),add('script',{src:'cards.js?v=79007d33'}),add('script',{src:'katex/katex.min.js'}).then(()=>add('script',{src:'katex/mhchem.min.js'}))]);fcReady=2}catch{fcReady=-1}
+  renderCards()}
+function setView(v,quiet){view=v;document.body.classList.toggle('v-cards',v==='cards');for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===v);
+  document.title=v==='cards'?'Flashcards':'Past paper tracker';if(!quiet)history.replaceState(null,'',v==='cards'?'#flashcards':location.pathname+location.search);
+  if(v==='cards')loadCards();render();if(v!=='cards')stack()}
+$('views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
+addEventListener('hashchange',()=>setView(location.hash==='#flashcards'?'cards':'papers',true));
+const sayN=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function deckBox(title,cs,s,t){const x=fst(cs),r=x.due+x.nw,a=`data-s="${esc(s)}"${t?` data-t="${esc(t)}"`:''}`;
+  return `<article class="deck t${x.v}"><div><div class="in"><h3>${esc(title)}</h3><p>${x.n?`${LV[x.v]}, ${x.p}% learnt`:'No cards yet'}</p>${bar(x.sum,5*x.n)}<p style="margin-bottom:14px">${x.n?`${sayN(x.n,'card')}: ${[x.due&&x.due+' to review',x.nw&&x.nw+' new'].filter(Boolean).join(', ')||'all done for now'}`:'Add your own to start this deck.'}</p>
+<div class="acts">${x.n?`<button class="${r?'main':''}" data-go2="${r?'study':'all'}" ${a} aria-label="${r?'Study':'Practise'} ${esc(title)}">${r?'Study':'Practise'}</button>`:`<button class="main" data-new ${a}>Add a card</button>`}${t?(x.n?`<button data-open ${a} aria-label="See the cards in ${esc(title)}">See cards</button>`:''):`<button data-sub ${a} aria-label="Topics in ${esc(title)}">Topics</button>`}</div></div></div></article>`}
+function renderCards(){
+  if(view!=='cards')return;
+  $('ftabs').innerHTML=[...ORDER,''].map(x=>`<button role="tab" data-tab="${esc(x)}" aria-selected="${x===fsub}" tabindex="${x===fsub?0:-1}">${esc(x?SHORT[x]||x:'All')}</button>`).join('');
+  const cs=fcReady===2?(fsub?inSub(fsub):ORDER.flatMap(inSub)):[],x=fst(cs),n=streak(),log=docs.get('fc-log')?.d||{};
+  $('fsum').textContent=n?`${n} ${n===1?'day':'days'} in a row`:'Study a few cards today to start a streak';
+  $('fhead').innerHTML=`<div class="dh"><b>${esc(fsub||'All subjects')}</b><span>${fcReady===2?`${sayN(x.n,'card')}, ${x.due} to review, ${x.nw} new`:''}</span></div><div id="week" role="group" aria-label="Cards answered in the last 7 days">${[6,5,4,3,2,1,0].map(o=>{const d=new Date;d.setDate(d.getDate()-o);const k=log[dayStr(o)]||0;return `<div class="${k?'hit':''}${o?'':' now'}"><b>${k}</b>${o?d.toLocaleDateString('en-AU',{weekday:'short'}):'Today'}</div>`}).join('')}</div>`;
+  $('b-mix').disabled=!x.n;
+  const el=$('fbody');let h;
+  if(fcReady===-1)h='<div class="empty">The cards didn’t load. Check your internet connection.<br><br><button id="f-retry">Try again</button></div>';
+  else if(fcReady!==2)h='<div class="empty">Loading cards</div>';
+  else if(fdeck){const L=cardsIn(fdeck.s,fdeck.t),y=fst(L),a=`data-s="${esc(fdeck.s)}" data-t="${esc(fdeck.t)}"`;
+    h=`<div id="fb-top"><button id="f-back">‹ All topics</button><h2 tabindex="-1">${esc(fdeck.t)}</h2><span class="acts">${y.due+y.nw?`<button class="main" data-go2="study" ${a}>Study ${Math.min(20,y.due+y.nw)}</button>`:''}${L.length?`<button data-go2="all" ${a}>Practise all</button>`:''}<button data-new ${a}>Add a card</button></span></div>
+<div>${L.map(c=>`<div class="fc" data-c="${esc(c.id)}"><div>${rich(c.q)}<div class="pips" role="img" aria-label="Learnt ${box(c)} of 5 steps">${[1,2,3,4,5].map(i=>`<i class="${box(c)>=i?'on':''}"></i>`).join('')}</div></div><div>${rich(c.a)}</div><div class="go"><button data-ced="${esc(c.id)}">Edit</button><button data-crm="${esc(c.id)}">Remove</button></div></div>`).join('')||'<div class="empty">No cards yet. Add your first one.</div>'}</div>`}
+  else h=`<div id="decks">${fsub?FT[fsub].map(t=>deckBox(t,cardsIn(fsub,t),fsub,t)).join(''):ORDER.map(s=>deckBox(s,inSub(s),s)).join('')}</div>`;
+  if(el._h!==h)el.innerHTML=el._h=h;
+}
+$('ftabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){fsub=b.dataset.tab;fdeck=null;try{localStorage.setItem(KEY+'-fs',fsub)}catch{}renderCards();$('ftabs').querySelector('[aria-selected=true]').focus({preventScroll:true})}});
+$('ftabs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const b=[...$('ftabs').children],i=b.findIndex(x=>x.ariaSelected==='true');b[(i+d+b.length)%b.length].click()});
+$('fbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{s,t}=b.dataset;
+  if(b.id==='f-retry'){fcReady=0;return loadCards()}
+  if(b.id==='f-back'){const w=fdeck.t;fdeck=null;renderCards();return [...$('fbody').querySelectorAll('[data-open]')].find(x=>x.dataset.t===w)?.focus()}
+  if('open' in b.dataset){fdeck={s,t};renderCards();$('cards').scrollIntoView({block:'start'});return $('fb-top').querySelector('h2').focus({preventScroll:true})}
+  if('sub' in b.dataset){fsub=s;renderCards();return $('ftabs').querySelector('[aria-selected=true]').focus()}
+  if(b.dataset.go2)return study(t?cardsIn(s,t):inSub(s),b.dataset.go2==='all',t||s);
+  if('new' in b.dataset)return cardForm(null,s,t);
+  const c=cardsIn(fdeck.s,fdeck.t).find(x=>x.id===(b.dataset.ced||b.dataset.crm));if(!c)return;
+  if(b.dataset.ced)cardForm(c);else rmCard(c)});
+$('b-mix').onclick=()=>study(fsub?inSub(fsub):ORDER.flatMap(inSub),false,fsub||'All subjects');
+$('b-newc').onclick=()=>cardForm(null,fdeck?.s||fsub||ORDER[0],fdeck?.t);
+function rmCard(c){const d=docs.get(c.id),e=prog(c.s,c.t)[c.id];if(c.own){docs.delete(c.id);dirty.add(c.id);setCard(c.s,c.t,c.id)}else setCard(c.s,c.t,c.id,-1);
+  renderCards();toast('Card removed',()=>{if(c.own)keep(c.id,d);setCard(c.s,c.t,c.id,e);renderCards()})}
+// adding and editing: changing a built-in card saves your own copy in its place
+const fillT=v=>{$('c-t').innerHTML=opts(FT[$('c-s').value],v)};
+function cardForm(c,s,t){cEdit=c;$('c-h').textContent=c?'Edit card':'Add a card';$('c-s').innerHTML=opts(ORDER,c?.s||s);fillT(c?.t||t);$('c-q').value=c?.q||'';$('c-a').value=c?.a||'';prevC();$('d-card').showModal();$('c-q').focus()}
+const prevC=()=>{const q=$('c-q').value,a=$('c-a').value;$('c-prev').innerHTML=q||a?`${rich(q)}<hr>${rich(a)}`:'<span class="d">Your card shows here as you type.</span>'};
+$('c-s').onchange=()=>fillT();for(const i of['c-q','c-a'])$(i).addEventListener('input',prevC);
+$('c-form').onsubmit=e=>{e.preventDefault();const c=cEdit,s=$('c-s').value,t=$('c-t').value,q=$('c-q').value.trim(),a=$('c-a').value.trim();if(!q||!a)return;
+  const id=c?.own?c.id:'fc-c-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),was=c&&prog(c.s,c.t)[c.id];
+  if(c&&(c.id!==id||c.s!==s||c.t!==t)){setCard(c.s,c.t,c.id,c.own?undefined:-1);if(was)setCard(s,t,id,was)}
+  keep(id,{kind:'fcc',name:'Flashcard',subject:s,topic:t,q,a});
+  toast(c?'Card saved':'Card added to '+t);renderCards();if(c)$('d-card').close();else{$('c-q').value=$('c-a').value='';prevC();$('c-q').focus()}};
+// ---------- studying
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function study(cs,every,name){
+  const now=Date.now(),e=c=>prog(c.s,c.t)[c.id];let q;
+  if(!every){const due=mix(cs.filter(c=>e(c)&&e(c)[1]<=now)),nw=mix(cs.filter(c=>!e(c)));q=[...due,...nw].slice(0,20);if(!q.length)every=true}
+  if(every)q=mix([...cs]).slice(0,40);
+  if(!q.length)return toast('No cards here yet');
+  const lvls=new Map;for(const c of q)lvls.set(pid(c.s,c.t),[c.s,c.t,fst(cardsIn(c.s,c.t)).v]);
+  S={q,n:q.length,done:0,first:0,run:0,miss:new Map,seen:new Set,name,every,lvls,hist:[],from:document.activeElement,on:false};
+  document.body.classList.add('studying');for(const n of document.querySelectorAll('header,main,footer'))n.inert=true;$('study').hidden=false;next()}
+function next(){
+  if(!S.q.length)return finish();
+  const c=S.q[0],v=box(c);S.on=false;S.busy=false;
+  $('s-bar').firstElementChild.style.width=100*S.done/S.n+'%';$('s-n').textContent=`${S.done} of ${S.n}`;$('s-undo').hidden=!S.hist.length;
+  $('s-mid').innerHTML=`<div id="pile" class="t${v}">${S.q.length>2?'<div class="under u2"></div>':''}${S.q.length>1?'<div class="under u1"></div>':''}<div id="card" class="deal" tabindex="0" role="button" aria-label="Flashcard. Press to flip"><span class="tag" id="tagy" aria-hidden="true">Got it</span><span class="tag" id="tagn" aria-hidden="true">Not yet</span><div id="flip"><div class="face f"><div class="pg"><div class="lbl"><small>${esc(c.t)}</small><small>${v?LV[v]:'New'}</small></div><div class="tx"><div>${rich(c.q)}</div></div><small style="text-align:center">Tap to flip</small></div></div><div class="face b" aria-hidden="true"><div class="pg"><div class="lbl"><small>Answer</small></div><div class="tx"><div>${rich(c.a)}</div></div></div></div></div></div></div>`;
+  $('s-act').innerHTML='<button class="main" id="s-flip">Show answer<kbd>Space</kbd></button>';drag($('card'));$('card').focus({preventScroll:true})}
+function flip(){if(!S||S.busy||!S.q.length)return;S.on=!S.on;$('card').classList.toggle('on',S.on);$('card').querySelector('.b').setAttribute('aria-hidden',!S.on);$('card').querySelector('.f').setAttribute('aria-hidden',S.on);
+  if(S.on&&!$('s-act').querySelector('.yes')){$('s-act').innerHTML='<button class="no" data-ans="0">Not yet<kbd>1</kbd></button><button class="yes" data-ans="1">Got it<kbd>2</kbd></button>'}
+  if(S.on)$('live').textContent=$('card').querySelector('.b .tx').textContent}
+function answer(good){
+  if(!S||S.busy||!$('s-act').querySelector('.yes'))return;S.busy=true;
+  const c=S.q[0],k=c.t+c.id,now=Date.now(),was=prog(c.s,c.t)[c.id],ready=!was||was[1]<=now,fresh=!S.seen.has(k);
+  S.hist.push({c,was,q:[...S.q],done:S.done,first:S.first,run:S.run,miss:new Map(S.miss),seen:new Set(S.seen)});if(S.hist.length>30)S.hist.shift();
+  // practising early never moves a card up, but a miss always brings it back
+  if(good){if(ready){const b=Math.min(5,(was?.[0]||0)+1),d=new Date;d.setHours(4,0,0,0);setCard(c.s,c.t,c.id,[b,+d+GAP[b]*DAY])}}
+  else setCard(c.s,c.t,c.id,[Math.max(0,(was?.[0]||0)-(fresh?2:0)),now]);
+  logDay(1);S.q.shift();S.seen.add(k);
+  if(good){S.done++;S.run++;if(fresh)S.first++}else{S.run=0;S.miss.set(k,c);S.q.splice(Math.min(S.q.length,4),0,c)}
+  const el=$('card');el.classList.remove('deal');el.classList.add('off');el.style.setProperty('--x',(good?1:-1)*Math.min(innerWidth,900)+'px');el.style.setProperty('--r',(good?18:-18)+'deg');$(good?'tagy':'tagn').style.opacity=1;
+  setTimeout(()=>{if(!S)return;next();if(S?.q.length&&S.run>=3&&S.run%5===0||S?.q.length&&S.run===3){const m=document.createElement('div');m.id='combo';m.textContent=`${S.run} in a row`;$('s-mid').append(m);setTimeout(()=>m.remove(),1300)}},calm.matches?0:240)}
+$('s-undo').onclick=()=>{const h=S?.hist.pop();if(!h||S.busy)return;setCard(h.c.s,h.c.t,h.c.id,h.was);logDay(-1);Object.assign(S,{q:h.q,done:h.done,first:h.first,run:h.run,miss:h.miss,seen:h.seen});next()};
+function finish(){
+  $('s-bar').firstElementChild.style.width='100%';$('s-n').textContent=`${S.n} of ${S.n}`;$('s-undo').hidden=true;$('s-act').innerHTML='';flush();
+  const m=[...S.miss.values()],all=S.first===S.n;
+  $('s-mid').innerHTML=`<div id="s-end"><h2 tabindex="-1">${all?'Perfect round':S.first/S.n>=.7?'Nice work':'Good practice'}</h2><p>You got ${S.first} of ${S.n} right first time in ${esc(S.name)}.${S.every?'':' Cards you know come back after a longer break each time.'}</p>${m.length?`<ul>${m.map(c=>`<li><b>${rich(c.q)}</b><p>${rich(c.a)}</p></li>`).join('')}</ul>`:''}<div class="acts">${m.length?'<button class="main" id="s-again">Practise the ones you missed</button>':''}<button class="${m.length?'':'main'}" id="s-done">Done</button></div></div>`;
+  $('s-end').querySelector('h2').focus();if(m.length)$('s-again').onclick=()=>study(m,true,S.name);$('s-done').onclick=quit;
+  for(const [s,t,v] of S.lvls.values()){const x=fst(cardsIn(s,t));if(x.v>v)levelUp(t,x.v,null,`${x.p}% of this deck learnt`)}S.lvls.clear()}
+function quit(){const f=S?.from;S=null;$('study').hidden=true;document.body.classList.remove('studying');for(const n of document.querySelectorAll('header,main,footer'))n.inert=document.body.classList.contains('locked');flush();renderCards();(f?.isConnected?f:$('b-mix')).focus({preventScroll:true})}
+$('s-x').onclick=quit;
+$('s-act').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.ans?answer(b.dataset.ans==='1'):flip()});
+document.addEventListener('keydown',e=>{if(!S||document.querySelector('dialog[open]'))return;if(e.key==='Escape')return quit();if(!$('card'))return;
+  if((e.key===' '||e.key==='Enter')&&(e.target.id==='card'||e.target===document.body)){e.preventDefault();flip()}
+  else if(e.key==='1'||e.key==='ArrowLeft')answer(false);else if(e.key==='2'||e.key==='ArrowRight')answer(true)});
+// tap flips; once the answer has been seen, swipe right for got it or left for not yet
+function drag(el){let x0=null,y0=0,dx=0;
+  el.onpointerdown=e=>{if(e.button)return;x0=e.clientX;y0=e.clientY;dx=0;el.classList.remove('deal','back0')};
+  el.onpointermove=e=>{if(x0==null||S.busy)return;dx=e.clientX-x0;if(Math.abs(dx)>10&&!el.hasPointerCapture(e.pointerId))try{el.setPointerCapture(e.pointerId)}catch{}
+    if(!$('s-act').querySelector('.yes'))dx*=.25;el.style.setProperty('--x',dx+'px');el.style.setProperty('--r',dx/22+'deg');$('tagy').style.opacity=Math.max(0,Math.min(1,(dx-30)/70));$('tagn').style.opacity=Math.max(0,Math.min(1,(-dx-30)/70))};
+  const end=e=>{if(x0==null)return;const tap=Math.abs(e.clientX-x0)<8&&Math.abs(e.clientY-y0)<8;x0=null;if(e.type==='pointerup'&&Math.abs(dx)>100&&$('s-act').querySelector('.yes'))return answer(dx>0);
+    el.classList.add('back0');el.style.removeProperty('--x');el.style.removeProperty('--r');$('tagy').style.opacity=$('tagn').style.opacity=0;if(e.type==='pointerup'&&tap)flip()};
+  el.onpointerup=end;el.onpointercancel=end}
+try{const s=localStorage.getItem(KEY+'-fs');if(s!=null&&(s===''||FK[s]))fsub=s}catch{}
+
 // ---------- list actions
 $('list').addEventListener('change',e=>{
   const id=e.target.closest('li')?.dataset.id;if(!id)return;const p={...get(id)};
   if(e.target.matches('.st')){p.status=e.target.value;if(isDone(p)&&!p.date)p.date=today()}
-  if(e.target.matches('.tp')){const state=()=>{const all=[...new Map([...BASE,...docs]).values()].filter(q=>!q.hidden&&q.subject===p.subject);
+  if(e.target.matches('.tp')){const state=()=>{const all=[...new Map([...BASE,...docs]).values()].filter(q=>!q.hidden&&!q.kind&&q.subject===p.subject);
       return[[ttl(p),...((q)=>[tks(q),topics(q).length])(get(id)),'topics in this paper'],[p.name,...sumOf(all.filter(q=>q.name===p.name)),'topics at this school'],[p.subject,...sumOf(all),'topics in the subject']]},was=state();
     setTimeout(()=>{if(!LEVELLED.includes(cur()))return;const el=[...$('list').children].find(x=>x.dataset.id===id);state().forEach(([n,d,m,w],k)=>{const v=lv(d,m);if(v>lv(was[k][1],was[k][2]))levelUp(n,v,k?null:el,`${pc(d,m)}%, ${d} of ${m} ${w}`)})});const x=topics(p)[e.target.dataset.t],o=(Array.isArray(p.topics)?p.topics:[]).filter(y=>y!==x);p.topics=e.target.checked?[...o,x]:o}
   if(e.target.matches('.mi')){const m=num(e.target.value);p.mins=m==null?null:Math.max(0,Math.min(999,Math.round(m)));e.target.value=p.mins??'';delete p.run;delete p.secs}
@@ -554,7 +754,7 @@ const tick=()=>{const n=$('prev').querySelectorAll('input:checked').length;$('p-
 $('prev').addEventListener('change',tick);
 function restore(t){let o;try{o=JSON.parse(t)}catch{return false}if(!Array.isArray(o?.papers))return false;
   const ps=o.papers.filter(p=>p&&/^[\w-]{1,80}$/.test(p.id)&&typeof p.name==='string'&&typeof p.subject==='string').map(p=>({...p,type:String(p.type||'Other'),status:ST[p.status]?p.status:'todo',date:typeof p.date==='string'?p.date:'',score:num(p.score),total:num(p.total)}));
-  $('d-paste').close();put(ps);toast(`Restored ${ps.length} papers`);return true}
+  $('d-paste').close();put(ps);toast(`Restored ${ps.length} ${ps.length===1?'item':'items'}`);return true}
 $('p-text').addEventListener('paste',e=>{
   const h=e.clipboardData?.getData('text/html'),t=e.clipboardData?.getData('text/plain')||'';
   if(t.trim().startsWith('{')&&restore(t.trim())){e.preventDefault();return}
@@ -577,6 +777,7 @@ window.claude?.hot?.snapshot?.(()=>({open:$('d-edit').open?'edit':$('d-paste').o
 function start(d){
   render();try{JSON.parse(localStorage.getItem(KEY+'-f2')||'[]').forEach((v,i)=>{$(F[i]).value=v;if($(F[i]).selectedIndex===-1)$(F[i]).value=''})}catch{}render();
   if(d?.open){if(d.open==='edit')edit(d.editId);else $('b-paste').click();ids.forEach((i,n)=>$(i).value=d.v[n]);$('e-star').checked=d.star;if(d.open==='paste'){raw=d.raw||[];showPrev(raw)}}
+  if(location.hash==='#flashcards')setView('cards',true);
   connect().catch(()=>{mode='local';say('Saved in this browser only')});
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
