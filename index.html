@@ -276,6 +276,9 @@ body.studying{overflow:hidden}
 .fc .grip{width:36px;padding:0;margin-top:-8px;border-color:transparent;background:none;color:var(--soft);cursor:grab;touch-action:none;display:grid;place-items:center}.grip svg{width:12px;height:20px;fill:currentColor}.grip:hover{color:var(--ink)}
 .fc.held{position:relative;z-index:2;box-shadow:0 14px 30px -10px #00000070;border-radius:10px;cursor:grabbing}.fc.held .grip{cursor:grabbing}
 @media(max-width:760px){.fc.mv{grid-template-columns:36px minmax(0,1fr)}.fc.mv>div{grid-column:2}}
+.dgm img{display:block;height:250px;width:auto;max-width:100%;object-fit:contain;margin:4px auto}.fc .dgm img{height:170px;margin-inline:0}
+.ln.li{position:relative;padding-left:1.2em}.ln.li::before{content:"";position:absolute;left:.3em;top:.72em;width:.32em;height:.32em;border-radius:50%;background:currentColor}
+.ln.eq .katex-display{margin:.2em 0;text-align:left}.ln.eq .katex-display>.katex{text-align:left}
 @media(max-width:460px){.grid label,.grid .w2{grid-column:span 3}.grid .w6{grid-column:1/-1}}
 </style>
 <main class="wrap c-only" id="cards"><div id="fbody"></div></main>
@@ -585,21 +588,28 @@ const dayStr=o=>{const d=new Date;d.setDate(d.getDate()-o);return[d.getFullYear(
 function streak(){const d=docs.get('fc-log')?.d||{};let n=0,o=d[dayStr(0)]?0:1;while(d[dayStr(o)]){n++;o++}return n}
 // text with $maths$ and one paragraph per line
 function tex(s){const p=String(s??'').split('$');if(p.length%2===0)return esc(s);return p.map((x,i)=>{if(!(i%2))return esc(i?x.replace(/^[.,;:?!)]+/,''):x);const e=(p[i+1].match(/^[.,;:?!)]+/)||[''])[0];try{return katex.renderToString(x+(e?`\\text{${e}}`:''),{throwOnError:false,strict:false,maxExpand:200,maxSize:20})}catch{return esc('$'+x+'$'+e)}}).join('')}
-const lead=o=>{const m=o.match(/^(answer|key idea|working|options|remember)(:|$)/i);return m?`<b>${m[0]}</b>${tex(o.slice(m[0].length))}`:tex(o)};
+const lead=o=>{if(/^step \d+:/i.test(o))return`<b>${tex(o)}</b>`;const m=o.match(/^(answer|key idea|working|options|remember)(:|$)/i);return m?`<b>${m[0]}</b>${tex(o.slice(m[0].length))}`:tex(o)};
 function rich(s){
   const out=[];let op=null;
-  for(const raw of String(s??'').split('\n')){
+  // $$...$$ is a line of maths on its own, "* " a dot point, [diagram: name] a picture from the diagrams folder
+  for(const raw of String(s??'').replace(/\$\$([\s\S]+?)\$\$/g,(_,x)=>'\n\u0001'+x.replace(/\s*\n\s*/g,' ')+'\n').split('\n')){
     const x=raw.trim();if(!x){op=null;continue}
+    const dg=x.match(/^\[diagram:\s*([a-z0-9-]+)\]$/i);
+    if(dg){op=null;out.push({h:`<div class="ln dgm"><img src="diagrams/${dg[1].toLowerCase()}.svg" alt="Diagram: ${dg[1].replace(/-/g,' ')}"></div>`});continue}
+    if(x[0]==='\u0001'){let k;try{k=katex.renderToString(x.slice(1),{displayMode:true,throwOnError:false,strict:false,maxExpand:200,maxSize:20})}catch{k=esc(x.slice(1))}op=null;out.push({h:`<div class="ln eq">${k}</div>`});continue}
+    const li=x.match(/^[*•-]\s+(.+)$/);if(li){op=null;out.push({h:`<div class="ln li">${tex(li[1])}</div>`});continue}
     const m=x.match(/^\(?([A-E])\s*(?:[.):]\s*(✅|❌|✓|✗)?|(✅|❌|✓|✗))\s*(.+)$/u);
     if(m){const g=m[2]||m[3];op={l:m[1],g:g?/✅|✓/.test(g)?'y':'x':'',t:[m[4]]};out.push(op)}
-    else if(op&&!/^(remember|key idea|answer|tip|note|so|therefore|working|options)\b/i.test(x))op.t.push(x);
+    else if(op&&!/^(remember|key idea|answer|tip|note|so|therefore|working|options|step \d+)\b/i.test(x))op.t.push(x);
     else{op=null;out.push(x)}
   }
-  return out.map(o=>typeof o==='string'?`<div class="ln${/^(working|options):?$/i.test(o)?' hd2':''}">${lead(o)}</div>`:`<div class="ln op ${o.g}"><b>${o.l}</b><div>${o.g?`<span class="vh">${o.g==='y'?'Right.':'Wrong.'} </span>`:''}${o.t.map(t=>`<div>${tex(t)}</div>`).join('')}</div></div>`).join('')}
+  return out.map(o=>o.h?o.h:typeof o==='string'?`<div class="ln${/^((working|options):?$|step \d+:)/i.test(o)?' hd2':''}">${lead(o)}</div>`:`<div class="ln op ${o.g}"><b>${o.l}</b><div>${o.g?`<span class="vh">${o.g==='y'?'Right.':'Wrong.'} </span>`:''}${o.t.map(t=>`<div>${tex(t)}</div>`).join('')}</div></div>`).join('')}
 // shrink a little to fit, then let the card scroll
 function fit(){const lo=innerWidth<=560?16:17;for(const t of document.querySelectorAll('#card .tx')){t.style.fontSize='';let z=parseFloat(getComputedStyle(t).fontSize);while(z>lo&&t.scrollHeight>t.clientHeight+1)t.style.fontSize=--z+'px';for(const l of t.querySelectorAll('.ln,.ln.op>div'))l.classList.toggle('wide',l.scrollWidth>l.clientWidth+2);t.onscroll=()=>more(t);more(t)}}
 const more=t=>t.parentNode.classList.toggle('more',t.scrollHeight-t.clientHeight-t.scrollTop>4);
 document.fonts?.addEventListener('loadingdone',()=>{if(S)fit()});
+// a diagram that can't load leaves its name instead of a broken picture
+document.addEventListener('error',e=>{if(e.target.closest?.('.dgm'))e.target.parentNode.textContent=e.target.alt+' (not found)'},true);
 addEventListener('resize',()=>{if(S)fit()});
 const add=(tag,o)=>new Promise((y,n)=>{const e=Object.assign(document.createElement(tag),o,{onload:y,onerror:()=>{e.remove();n()}});document.head.append(e)});
 async function loadCards(){if(fcReady>0)return;fcReady=1;renderCards();

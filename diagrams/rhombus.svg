@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 400" width="480" height="400" role="img"><title>Rhombus with corners O, z, z+w and w, and diagonals crossing at 90 degrees</title>
+<style>
+.l{stroke:#1e1d1c;fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.g{stroke:#a8a7a6}.f{fill:#dddbd8}.t{fill:#1e1d1c;font:italic 25px "Times New Roman",Times,serif}.n{font-style:normal}.p{fill:#1e1d1c}
+@media(prefers-color-scheme:dark){.l{stroke:#f0eeeb}.g{stroke:#6d6b68}.f{fill:#4b4947}.t,.p{fill:#f3f1ef}}
+</style>
+<path class="l g" stroke-width="1.6" stroke-dasharray="2 7" d="M 203.500 19.800 A 240 240 0 0 1 203.500 380.200"/>
+<path class="f" d="M45 200 225 200 225 41.300Z"/>
+<path class="l" d="M45 200 225 41.300 405 200 225 358.700Z"/>
+<path class="l" stroke-dasharray="8 6" d="M225 200H405M225 200V358.700"/>
+<path class="l" d="M45 200H225V41.300"/>
+<path class="l" stroke-width="2" d="M207 200V182H225"/>
+<circle class="p" cx="45" cy="200" r="4.500"/><circle class="p" cx="225" cy="41.300" r="4.500"/><circle class="p" cx="405" cy="200" r="4.500"/><circle class="p" cx="225" cy="358.700" r="4.500"/>
+<text class="t" x="16" y="208">O</text><text class="t" x="219" y="28">z</text><text class="t" x="217" y="388">w</text><text class="t" x="414" y="208">z<tspan class="n"> + </tspan>w</text>
+<text class="t n" x="116" y="112">1</text><text class="t n" x="328" y="112">1</text><text class="t n" x="116" y="304">1</text><text class="t n" x="328" y="304">1</text>
+<text class="t" x="235" y="132">d</text>
+<g class="t n" text-anchor="middle" font-size="21"><text x="135" y="226" class="t n" style="font-size:21px">3</text><text x="135" y="251" class="t n" style="font-size:21px">4</text></g><path class="l" stroke-width="1.600" style="stroke-width:1.6" d="M127 231H143"/>
+</svg>
