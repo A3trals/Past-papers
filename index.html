@@ -268,7 +268,7 @@ body.studying{overflow:hidden}
 .tx,.tx *{touch-action:pan-y}.tx .wide,.tx .wide *{touch-action:pan-x pan-y}
 .tx{overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px}
 #card.on .f,#card:not(.on) .b{pointer-events:none}
-.sc{visibility:hidden;text-align:center;padding-top:6px}.more .sc{visibility:visible}
+.smore{visibility:hidden;text-align:center;padding-top:6px}.more .smore{visibility:visible}
 .more .tx{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
 .ln.hd2{margin-top:1em!important}
 @media(max-width:460px){.grid label,.grid .w2{grid-column:span 3}.grid .w6{grid-column:1/-1}}
@@ -674,7 +674,7 @@ function next(){
   if(!S.q.length)return finish();
   const c=S.q[0],v=box(c);S.on=false;S.busy=false;
   $('s-bar').firstElementChild.style.width=100*S.done/S.n+'%';$('s-n').textContent=`${S.done} of ${S.n}`;$('s-undo').hidden=!S.hist.length;
-  $('s-mid').innerHTML=`<div id="pile" class="t0">${S.q.length>2?'<div class="under u2"></div>':''}${S.q.length>1?'<div class="under u1"></div>':''}<div id="card" class="deal" tabindex="0" role="button" aria-label="Flashcard. Press to flip"><span class="tag" id="tagy" aria-hidden="true">Got it</span><span class="tag" id="tagn" aria-hidden="true">Not yet</span><div id="flip"><div class="face f"><div class="pg"><div class="lbl"><small>${esc(c.t)}</small><small>${v?'':'New'}</small></div><div class="tx"><div>${rich(c.q)}</div></div><small style="text-align:center">Tap to flip</small></div></div><div class="face b" aria-hidden="true"><div class="pg"><div class="lbl"><small>Answer</small></div><div class="tx"><div>${rich(c.a)}</div></div><small class="sc" aria-hidden="true">Scroll for more</small></div></div></div></div></div>`;
+  $('s-mid').innerHTML=`<div id="pile" class="t0">${S.q.length>2?'<div class="under u2"></div>':''}${S.q.length>1?'<div class="under u1"></div>':''}<div id="card" class="deal" tabindex="0" role="button" aria-label="Flashcard. Press to flip"><span class="tag" id="tagy" aria-hidden="true">Got it</span><span class="tag" id="tagn" aria-hidden="true">Not yet</span><div id="flip"><div class="face f"><div class="pg"><div class="lbl"><small>${esc(c.t)}</small><small>${v?'':'New'}</small></div><div class="tx"><div>${rich(c.q)}</div></div><small style="text-align:center">Tap to flip</small></div></div><div class="face b" aria-hidden="true"><div class="pg"><div class="lbl"><small>Answer</small></div><div class="tx"><div>${rich(c.a)}</div></div><small class="smore" aria-hidden="true">Scroll for more</small></div></div></div></div></div>`;
   fit();
   $('s-act').innerHTML='<button class="main" id="s-flip">Show answer<kbd>Space</kbd></button>';drag($('card'));$('card').focus({preventScroll:true})}
 function flip(){if(!S||S.busy||!S.q.length)return;S.on=!S.on;$('card').classList.toggle('on',S.on);$('card').querySelector('.b').setAttribute('aria-hidden',!S.on);$('card').querySelector('.f').setAttribute('aria-hidden',S.on);
