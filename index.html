@@ -551,7 +551,7 @@ function tex(s){const p=String(s??'').split('$');if(p.length%2===0)return esc(s)
 const rich=s=>String(s??'').split('\n').filter(x=>x.trim()).map(x=>`<div class="ln">${tex(x)}</div>`).join('');
 const add=(tag,o)=>new Promise((y,n)=>{const e=Object.assign(document.createElement(tag),o,{onload:y,onerror:()=>{e.remove();n()}});document.head.append(e)});
 async function loadCards(){if(fcReady>0)return;fcReady=1;renderCards();
-  try{await Promise.all([add('link',{rel:'stylesheet',href:'katex/katex.min.css'}),add('script',{src:'cards.js?v=79007d33'}),add('script',{src:'katex/katex.min.js'}).then(()=>add('script',{src:'katex/mhchem.min.js'}))]);fcReady=2}catch{fcReady=-1}
+  try{await Promise.all([add('link',{rel:'stylesheet',href:'katex/katex.min.css'}),add('script',{src:'cards.js?v=25cbe0ff'}),add('script',{src:'katex/katex.min.js'}).then(()=>add('script',{src:'katex/mhchem.min.js'}))]);fcReady=2}catch{fcReady=-1}
   renderCards()}
 function setView(v,quiet){view=v;document.body.classList.toggle('v-cards',v==='cards');for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===v);
   document.title=v==='cards'?'Flashcards':'Past paper tracker';if(!quiet)history.replaceState(null,'',v==='cards'?'#flashcards':location.pathname+location.search);
