@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 300" width="340" height="300" role="img"><title>Argand diagram with a dashed circle centred at O and z in the first quadrant, at about 30 degrees, on the circle</title>
+<style>
+.l{stroke:#1e1d1c;fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.g{stroke:#a8a7a6}.f{fill:#dddbd8}.t{fill:#1e1d1c;font:italic 25px "Times New Roman",Times,serif}.n{font-style:normal}.p{fill:#1e1d1c}.s{font-size:19px}
+@media(prefers-color-scheme:dark){.l{stroke:#f0eeeb}.g{stroke:#6d6b68}.f{fill:#4b4947}.t,.p{fill:#f3f1ef}}
+</style>
+<path class="l" stroke-width="1.8" d="M40 150H320M170 280V20"/><path class="p" d="M330 150l-13 -5v10z"/><path class="p" d="M170 10l-5 13h10z"/><circle class="l" stroke-width="1.8" stroke-dasharray="3 6" cx="170" cy="150" r="95"/><circle class="p" cx="253.8" cy="97.6" r="4.5"/><text class="t" x="263.8" y="101.6">z</text><text class="t" x="144" y="178">O</text>
+</svg>
