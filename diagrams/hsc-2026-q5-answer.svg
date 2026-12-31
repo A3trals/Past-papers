@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 360" width="440" height="360" role="img"><title>Right-angled triangle for 3 + 4i: 3 across, 4 up, hypotenuse 5, with angle theta at O</title>
+<style>
+.l{stroke:#1e1d1c;fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.g{stroke:#a8a7a6}.f{fill:#dddbd8}.t{fill:#1e1d1c;font:italic 25px "Times New Roman",Times,serif}.n{font-style:normal}.p{fill:#1e1d1c}.s{font-size:19px}
+@media(prefers-color-scheme:dark){.l{stroke:#f0eeeb}.g{stroke:#6d6b68}.f{fill:#4b4947}.t,.p{fill:#f3f1ef}}
+</style>
+<path class="f" d="M80 310L254 310L254 78Z"/><path class="l" stroke-width="1.8" d="M30 310H380M80 350V30"/><path class="p" d="M390 310l-13 -5v10z"/><path class="p" d="M80 20l-5 13h10z"/><text class="t" x="394" y="318">Re</text><text class="t" x="90" y="30">Im</text><path class="l" d="M80 310L248 86"/><path class="p" d="M254 78L250.2 91.6L241.8 85.4Z"/><path class="l" stroke-width="1.8" stroke-dasharray="7 7" d="M254 310V78"/><path class="l" stroke-width="1.8" d="M239 310V295H254"/><path class="l" stroke-width="1.8" d="M124 310A44 44 0 0 0 106.4 274.8"/><circle class="p" cx="254" cy="78" r="4.5"/><text class="t" x="130" y="290">θ</text><text class="t n" x="160" y="339">3</text><text class="t n" x="266" y="203">4</text><text class="t n" x="140" y="184">5</text><text class="t" x="268" y="74"><tspan class="n">3 + 4</tspan>i</text><text class="t" x="54" y="336">O</text>
+</svg>
