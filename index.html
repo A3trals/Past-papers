@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="3be4ae652e">
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="d0fc7e6257">
 <title>Past paper tracker</title>
 <meta name="description" content="Tracker for HSC past papers: topics, scores and levels.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -219,7 +219,7 @@ body:not(.v-cards) .c-only,body.v-cards .t-only{display:none!important}
 #fb-top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:22px}#fb-top h2{font-size:26px;flex:1 1 240px}
 .fc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px 22px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}.fc:first-child{border-top:2px solid var(--ink)}
 .fc>div{overflow-x:auto;overflow-y:hidden;padding-block:2px}.fc>div:first-child{font-weight:600}.fc .go{align-self:center}
-.pips{display:flex;gap:4px;margin-top:9px}.pips i{width:16px;height:6px;border-radius:3px;background:light-dark(#0000001c,#ffffff2b)}.pips .on{background:light-dark(#1c7443,#52c285)}
+.flm{display:flex;gap:3px;align-items:flex-end}.flm i{width:12px;height:16px;background:light-dark(#0000001f,#ffffff2e);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M6 .4c.7 2.7 4.9 4.7 4.9 9.4a4.9 4.9 0 0 1-9.8 0c0-2.3 1.2-3.8 2.2-4.7.1 1.5.7 2.5 1.7 2.9C4.6 5.5 5 2.6 6 .4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M6 .4c.7 2.7 4.9 4.7 4.9 9.4a4.9 4.9 0 0 1-9.8 0c0-2.3 1.2-3.8 2.2-4.7.1 1.5.7 2.5 1.7 2.9C4.6 5.5 5 2.6 6 .4z'/%3E%3C/svg%3E") center/contain no-repeat;transform-origin:50% 100%}.flm i.on{background:linear-gradient(to top,#d9411b,#ff8a2b 55%,#ffd25e)}.flm.p1 i.on,.flm.p2 i.on{background:linear-gradient(to top,#b8361a,#e8692a 60%,#f6a24a)}.flm i.on{animation:flick 2s ease-in-out infinite}.flm i:nth-child(2n){animation-duration:2.5s}.flm i:nth-child(3n){animation-delay:-.8s}.flm.p6 i{height:17px}@keyframes flick{0%,100%{transform:scale(1,1)}35%{transform:scale(.94,1.07)}70%{transform:scale(1.04,.96)}}@media(prefers-reduced-motion:reduce){.flm i.on{animation:none!important}}.fold .flm{flex:none;margin:0}.pips{display:flex;gap:4px;margin-top:9px}.pips i{width:16px;height:6px;border-radius:3px;background:light-dark(#0000001c,#ffffff2b)}.pips .on{background:light-dark(#1c7443,#52c285)}
 @media(max-width:760px){.fc{grid-template-columns:minmax(0,1fr)}.fc .go{justify-content:flex-start}}
 /* studying */
 #study{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0,light-dark(#efedea,#383634),var(--bg) 70%);overflow:hidden}
@@ -285,7 +285,7 @@ body.studying{overflow:hidden}
 .fc .go{display:flex;gap:6px;justify-content:flex-start;padding:14px 0 20px}
 .fc .grip{width:36px;padding:0;margin-top:7px;border-color:transparent;background:none;color:var(--soft);cursor:grab;touch-action:none;display:grid;place-items:center}.grip svg{width:12px;height:20px;fill:currentColor}.grip:hover{color:var(--ink)}
 .fc.held{position:relative;z-index:2;box-shadow:0 14px 30px -10px #00000070;border-radius:10px;cursor:grabbing}.fc.held .grip{cursor:grabbing}
-@media(max-width:760px){.fin{grid-template-columns:minmax(0,1fr)}.fl{flex-direction:column;gap:0}.fl>*,.fl .fsn{flex:none;max-width:100%}.unf .fsn{display:none}.fold .pips i{width:9px}.fold{gap:12px}}
+@media(max-width:760px){.fin{grid-template-columns:minmax(0,1fr)}.fl{flex-direction:column;gap:0}.fl>*,.fl .fsn{flex:none;max-width:100%}.unf .fsn{display:none}.fold .pips i{width:9px}.fold .flm i{width:10px;height:13px}.fold .flm.p6 i{height:14px}.fold{gap:12px}}
 .dgm img{display:block;height:250px;width:auto;max-width:100%;object-fit:contain;margin:4px auto}.fc .dgm img{height:170px;margin-inline:0}
 .ln.li{position:relative;padding-left:1.2em}.ln.li::before{content:"";position:absolute;left:.3em;top:.72em;width:.32em;height:.32em;border-radius:50%;background:currentColor}
 .ln.eq .katex-display{margin:.2em 0;text-align:left}.ln.eq .katex-display>.katex{text-align:left}
@@ -593,6 +593,13 @@ const cardsIn=(s,t)=>{const p=prog(s,t),b=(window.CARDS?.[s]?.[t]||[]).map((c,i)
   // cards you moved keep their place, and each other card goes where it is out of order with the fewest cards
   const out=o.map(id=>L.find(c=>c.id===id)).filter(Boolean);for(const c of L)if(!o.includes(c.id)){const h=out.map(x=>byHard(c,x)<0?-1:1);let at=0,k=h.filter(v=>v>0).length,best=k;h.forEach((v,i)=>{k-=v;if(k<best||k===best&&v>0){best=k;at=i+1}});out.splice(at,0,c)}return out};
 const inSub=s=>FT[s].flatMap(t=>cardsIn(s,t)),box=c=>prog(c.s,c.t)[c.id]?.[0]||0;
+// flames: 6 when just answered right, one lower every 12 hours, out (0) after 3 days or if never answered right.
+// Cards answered right before flames existed use the day their review was scheduled from.
+const HALF=12*36e5,lastRight=e=>e?e[2]||(e[0]>0&&e.length<3?e[1]-GAP[e[0]]*DAY:0):0;
+const lit=c=>{const t=lastRight(prog(c.s,c.t)[c.id]);if(!t)return 0;const n=6-Math.floor(Math.max(0,Date.now()-t)/HALF);return n>0?n:0};
+const flames=c=>{const n=lit(c);return `<span class="flm p${n}" data-fk="${esc(JSON.stringify([c.s,c.t,c.id]))}" role="img" aria-label="${n?`Flame ${n} of 6`:'Flame out'}">${[1,2,3,4,5,6].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`};
+function relight(){for(const f of document.querySelectorAll('.flm[data-fk]')){let k;try{k=JSON.parse(f.dataset.fk)}catch{continue}const n=lit({s:k[0],t:k[1],id:k[2]});if(f.classList.contains('p'+n))continue;f.className='flm p'+n;f.setAttribute('aria-label',n?`Flame ${n} of 6`:'Flame out');[...f.children].forEach((x,i)=>x.classList.toggle('on',i<n))}}
+setInterval(relight,5*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)relight()});
 function fst(cs){const now=Date.now();let due=0,nw=0,sum=0;for(const c of cs){const e=prog(c.s,c.t)[c.id];if(!e)nw++;else{sum+=e[0];if(e[1]<=now)due++}}return{n:cs.length,due,nw,sum,p:pc(sum,5*cs.length)}}
 // progress is written shortly after you stop answering, so a long session uses few saves
 function keep(id,d){docs.set(id,{...d,id,at:Date.now()});dirty.add(id);cache();clearTimeout(flT);flT=setTimeout(flush,2500)}
@@ -654,7 +661,7 @@ let moving=null;
 // one card in the list: folded it shows a single line, unfolded the whole card
 const unfold=new Set;let ordOpen=false;
 function cardRow(c,many){const l=String(c.q).split('\n').map(x=>x.trim()).filter(Boolean),src=l.length>1&&l[0].length<60&&!/[$?]/.test(l[0]),on=unfold.has(c.id),k=esc(c.id),rest=l.slice(1).join('\n');
-  return `<div class="fc${many?' mv':''}${on?' unf':''}" data-c="${k}">${many?`<button class="grip" data-grip aria-label="Move this card. Drag it, or use the up and down arrow keys"><svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="4" r="1.7"/><circle cx="9" cy="4" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="16" r="1.7"/><circle cx="9" cy="16" r="1.7"/></svg></button>`:''}<div class="fcm"><button class="fold" data-fold="${k}" aria-expanded="${on}"><span class="fl"><b>${tex(l[0]||'')}</b>${src?`<span class="fsn">${tex(l[1])}</span>`:''}</span><span class="pips" role="img" aria-label="Learnt ${box(c)} of 5 steps">${[1,2,3,4,5].map(i=>`<i class="${box(c)>=i?'on':''}"></i>`).join('')}</span><svg class="chv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.500l5 5 5-5"/></svg></button>
+  return `<div class="fc${many?' mv':''}${on?' unf':''}" data-c="${k}">${many?`<button class="grip" data-grip aria-label="Move this card. Drag it, or use the up and down arrow keys"><svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="4" r="1.7"/><circle cx="9" cy="4" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="16" r="1.7"/><circle cx="9" cy="16" r="1.7"/></svg></button>`:''}<div class="fcm"><button class="fold" data-fold="${k}" aria-expanded="${on}"><span class="fl"><b>${tex(l[0]||'')}</b>${src?`<span class="fsn">${tex(l[1])}</span>`:''}</span>${flames(c)}<svg class="chv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.500l5 5 5-5"/></svg></button>
 <div class="fbox"><div><div class="fin${rest?'':' solo'}">${rest?`<div>${rich(rest)}</div>`:''}<div>${rich(c.a)}</div></div><div class="go"><button data-ced="${k}">Edit</button><button data-crm="${k}">Remove</button></div></div></div></div></div>`}
 function renderCards(){
   if(view!=='cards'||moving)return;
@@ -728,11 +735,13 @@ $('c-form').onsubmit=e=>{e.preventDefault();const c=cEdit,s=$('c-s').value,t=$('
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function study(cs,every,name){
   const now=Date.now(),e=c=>prog(c.s,c.t)[c.id];let q;
-  if(!every){const due=mix(cs.filter(c=>e(c)&&e(c)[1]<=now)),nw=mix(cs.filter(c=>!e(c)));q=[...due,...nw].slice(0,20);if(!q.length)every=true}
-  if(every)q=mix([...cs]).slice(0,40);
-  if(!q.length)return toast('No cards here yet');
   // one topic follows its own order; several topics together are always shuffled
   const one=cs.every(c=>c.s===cs[0].s&&c.t===cs[0].t),o=one?omode(cs[0].s,cs[0].t):'rand';
+  // in Random order the lowest flames come first; cards with the same flame stay in random order
+  const low=a=>o==='rand'?a.sort((x,y)=>lit(x)-lit(y)):a;
+  if(!every){const due=mix(cs.filter(c=>e(c)&&e(c)[1]<=now)),nw=mix(cs.filter(c=>!e(c)));q=low([...due,...nw]).slice(0,20);if(!q.length)every=true}
+  if(every)q=low(mix([...cs])).slice(0,40);
+  if(!q.length)return toast('No cards here yet');
   if(o!=='rand'){if(every)q=[...cs];const at=new Map(cs.map((c,i)=>[c.id,i]));q.sort(o==='mine'?(x,y)=>at.get(x.id)-at.get(y.id):o==='new'?(x,y)=>(y.own||0)-(x.own||0)||(x.id<y.id?1:-1):(x,y)=>box(x)-box(y));if(every)q=q.slice(0,40)}
   S={q,n:q.length,done:0,first:0,run:0,miss:new Map,seen:new Set,name,every,hist:[],from:document.activeElement,on:false};
   document.body.classList.add('studying');for(const n of document.querySelectorAll('header,main,footer'))n.inert=true;$('study').hidden=false;next()}
@@ -754,8 +763,9 @@ function answer(good){
   const c=S.q[0],k=c.t+c.id,now=Date.now(),was=prog(c.s,c.t)[c.id],ready=!was||was[1]<=now,fresh=!S.seen.has(k);
   S.hist.push({c,was,q:[...S.q],done:S.done,first:S.first,run:S.run,miss:new Map(S.miss),seen:new Set(S.seen),st:(({n=0,g=0,l=0,dd=null,dn=0,dg=0})=>({n,g,l,dd,dn,dg}))(docs.get(pid(c.s,c.t))||{})});if(S.hist.length>30)S.hist.shift();
   // practising early never moves a card up, but a miss always brings it back
-  if(good){if(ready){const b=Math.min(5,(was?.[0]||0)+1),d=new Date;d.setHours(4,0,0,0);setCard(c.s,c.t,c.id,[b,+d+GAP[b]*DAY])}}
-  else setCard(c.s,c.t,c.id,[Math.max(0,(was?.[0]||0)-(fresh?2:0)),now]);
+  // a right answer always relights the card's flame (third value: when it was last answered right)
+  if(good){if(ready){const b=Math.min(5,(was?.[0]||0)+1),d=new Date;d.setHours(4,0,0,0);setCard(c.s,c.t,c.id,[b,+d+GAP[b]*DAY,now])}else setCard(c.s,c.t,c.id,[was[0],was[1],now])}
+  else setCard(c.s,c.t,c.id,[Math.max(0,(was?.[0]||0)-(fresh?2:0)),now,...(was?.[2]?[was[2]]:[])]);
   {const d=docs.get(pid(c.s,c.t))||{};const td=today(),same=d.dd===td;deckSet(c.s,c.t,{n:(d.n||0)+1,g:(d.g||0)+(good?1:0),ms:(d.ms||0)+lap(),l:now,dd:td,dn:(same?d.dn||0:0)+1,dg:(same?d.dg||0:0)+(good?1:0)});S.ms=0}
   logDay(1);S.q.shift();S.seen.add(k);
   if(good){S.done++;S.run++;if(fresh)S.first++}else{S.run=0;S.miss.set(k,c);S.q.splice(Math.min(S.q.length,4),0,c)}
