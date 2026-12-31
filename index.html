@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="aa40cbc377">
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="df684d8456">
 <title>Past paper tracker</title>
 <meta name="description" content="Tracker for HSC past papers: topics, scores and levels.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -600,9 +600,10 @@ const HALF=12*36e5,lastRight=e=>e?e[2]||(e[0]>0&&e.length<3?e[1]-GAP[e[0]]*DAY:0
 const LIT_ALL=1798728755297;
 const lit=c=>{const t=Math.max(lastRight(prog(c.s,c.t)[c.id]),LIT_ALL);if(!t)return 0;const n=6-Math.floor(Math.max(0,Date.now()-t)/HALF);return n>0?n:0};
 const flames=c=>{const n=lit(c);return `<span class="flm p${n}" data-fk="${esc(JSON.stringify([c.s,c.t,c.id]))}" role="img" aria-label="${n?`Flame ${n} of 6`:'Flame out'}">${[1,2,3,4,5,6].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`};
-function relight(){for(const f of document.querySelectorAll('.flm[data-fk]')){let k;try{k=JSON.parse(f.dataset.fk)}catch{continue}const n=lit({s:k[0],t:k[1],id:k[2]});if(f.classList.contains('p'+n))continue;f.className='flm p'+n;f.setAttribute('aria-label',n?`Flame ${n} of 6`:'Flame out');[...f.children].forEach((x,i)=>x.classList.toggle('on',i<n))}}
+let litSum=-1;function relight(){if(view==='cards'&&!S&&!moving){const t=(fsub?[fsub]:ORDER).flatMap(s=>FT[s]?inSub(s):[]).reduce((a,c)=>a+lit(c),0);if(litSum>=0&&t!==litSum){litSum=t;return renderCards()}litSum=t}for(const f of document.querySelectorAll('.flm[data-fk]')){let k;try{k=JSON.parse(f.dataset.fk)}catch{continue}const n=lit({s:k[0],t:k[1],id:k[2]});if(f.classList.contains('p'+n))continue;f.className='flm p'+n;f.setAttribute('aria-label',n?`Flame ${n} of 6`:'Flame out');[...f.children].forEach((x,i)=>x.classList.toggle('on',i<n))}}
 setInterval(relight,5*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)relight()});
-function fst(cs){const now=Date.now();let due=0,nw=0,sum=0;for(const c of cs){const e=prog(c.s,c.t)[c.id];if(!e)nw++;else{sum+=e[0];if(e[1]<=now)due++}}return{n:cs.length,due,nw,sum,p:pc(sum,5*cs.length)}}
+// the ring shows flames lit out of all the flames in the deck (6 per card), as a percentage
+function fst(cs){const now=Date.now();let due=0,nw=0,sum=0,fl=0;for(const c of cs){const e=prog(c.s,c.t)[c.id];fl+=lit(c);if(!e)nw++;else{sum+=e[0];if(e[1]<=now)due++}}return{n:cs.length,due,nw,sum,fl,p:pc(fl,6*cs.length)}}
 // progress is written shortly after you stop answering, so a long session uses few saves
 function keep(id,d){docs.set(id,{...d,id,at:Date.now()});dirty.add(id);cache();clearTimeout(flT);flT=setTimeout(flush,2500)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
@@ -653,7 +654,7 @@ const ago=l=>{const a=new Date(l),b=new Date;a.setHours(12,0,0,0);b.setHours(12,
 function facts(s,t,x){let n=0,g=0,ms=0,l=0;const td=today();for(const k of t?[t]:FT[s]){const d=docs.get(pid(s,k));if(d){if(d.dd===td){n+=d.dn||0;g+=d.dg||0}ms+=d.ms||0;l=Math.max(l,d.l||0)}}
   return[['Cards studied',`${x.n-x.nw} of ${x.n}`],['Time spent',mins(ms)],['Answered right',n?Math.round(100*g/n)+'%':'–'],['Last studied',l?ago(l):x.nw<x.n?'–':'Not yet']]}
 function deckBox(title,cs,s,t,i){const x=fst(cs),r=x.due+x.nw,a=`data-s="${esc(s)}"${t?` data-t="${esc(t)}"`:''}`;
-  return `<article class="deck${x.n?'':' none'}" style="--i:${Math.min(i,11)}">${'<i class="cd"></i>'.repeat(x.n>9?3:x.n>3?2:x.n>1?1:0)}<div class="face1"><div class="ttl"><div><h3>${esc(title)}</h3><p>${x.n?`${sayN(x.n,'card')}<br>${[x.due&&x.due+' to review',x.nw&&x.nw+' new'].filter(Boolean).join(', ')||'All done for now'}`:'No cards yet'}</p></div>${x.n?`<div class="ring" data-r="${esc(s+'|'+(t||''))}" data-p="${x.p}" style="--p:${x.p}" role="img" aria-label="${x.p}% learnt"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle class="v" cx="24" cy="24" r="20" pathLength="100"/></svg><b>${x.p}%</b></div>`:''}</div>
+  return `<article class="deck${x.n?'':' none'}" style="--i:${Math.min(i,11)}">${'<i class="cd"></i>'.repeat(x.n>9?3:x.n>3?2:x.n>1?1:0)}<div class="face1"><div class="ttl"><div><h3>${esc(title)}</h3><p>${x.n?`${sayN(x.n,'card')}<br>${[x.due&&x.due+' to review',x.nw&&x.nw+' new'].filter(Boolean).join(', ')||'All done for now'}`:'No cards yet'}</p></div>${x.n?`<div class="ring" data-r="${esc(s+'|'+(t||''))}" data-p="${x.p}" style="--p:${x.p}" role="img" aria-label="${x.p}% of flames lit"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle class="v" cx="24" cy="24" r="20" pathLength="100"/></svg><b>${x.p}%</b></div>`:''}</div>
 ${x.n?`<dl class="facts">${facts(s,t,x).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:'<div class="blank" aria-hidden="true"><i></i><i></i></div>'}
 <div class="acts">${x.n?`<button class="${r?'main':''}" data-go2="${r?'study':'all'}" ${a} aria-label="${r?'Study':'Practise'} ${esc(title)}">${r?'Study':'Practise'}</button>`:t?`<button class="main" data-new ${a} aria-label="Add a card to ${esc(title)}">Add a card</button>`:''}${t?(x.n?`<button data-open ${a} aria-label="See the cards in ${esc(title)}">See cards</button>`:''):`<button data-sub ${a} aria-label="Topics in ${esc(title)}">Topics</button>`}</div></div></article>`}
 (function nightly(){const d=new Date;d.setHours(24,0,5,0);setTimeout(()=>{if(view==='cards'&&!S)renderCards();nightly()},d-Date.now())})();
