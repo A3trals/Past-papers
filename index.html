@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="d0fc7e6257">
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="aa40cbc377">
 <title>Past paper tracker</title>
 <meta name="description" content="Tracker for HSC past papers: topics, scores and levels.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -596,7 +596,9 @@ const inSub=s=>FT[s].flatMap(t=>cardsIn(s,t)),box=c=>prog(c.s,c.t)[c.id]?.[0]||0
 // flames: 6 when just answered right, one lower every 12 hours, out (0) after 3 days or if never answered right.
 // Cards answered right before flames existed use the day their review was scheduled from.
 const HALF=12*36e5,lastRight=e=>e?e[2]||(e[0]>0&&e.length<3?e[1]-GAP[e[0]]*DAY:0):0;
-const lit=c=>{const t=lastRight(prog(c.s,c.t)[c.id]);if(!t)return 0;const n=6-Math.floor(Math.max(0,Date.now()-t)/HALF);return n>0?n:0};
+// every card was relit to 6 flames on 2027-01-01 01:52 (Sydney); a later right answer relights it again
+const LIT_ALL=1798728755297;
+const lit=c=>{const t=Math.max(lastRight(prog(c.s,c.t)[c.id]),LIT_ALL);if(!t)return 0;const n=6-Math.floor(Math.max(0,Date.now()-t)/HALF);return n>0?n:0};
 const flames=c=>{const n=lit(c);return `<span class="flm p${n}" data-fk="${esc(JSON.stringify([c.s,c.t,c.id]))}" role="img" aria-label="${n?`Flame ${n} of 6`:'Flame out'}">${[1,2,3,4,5,6].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`};
 function relight(){for(const f of document.querySelectorAll('.flm[data-fk]')){let k;try{k=JSON.parse(f.dataset.fk)}catch{continue}const n=lit({s:k[0],t:k[1],id:k[2]});if(f.classList.contains('p'+n))continue;f.className='flm p'+n;f.setAttribute('aria-label',n?`Flame ${n} of 6`:'Flame out');[...f.children].forEach((x,i)=>x.classList.toggle('on',i<n))}}
 setInterval(relight,5*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)relight()});
