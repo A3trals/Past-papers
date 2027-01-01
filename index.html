@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="8eaead950b">
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="36401e4671">
 <title>Past paper tracker</title>
 <meta name="description" content="Tracker for HSC past papers: topics, scores and levels.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -589,7 +589,9 @@ const pid=(s,t)=>`fc-p-${FK[s]}-${slug(t)}`,prog=(s,t)=>docs.get(pid(s,t))?.s||{
 // easiest to hardest: by the question number on the card's first line, then its part, then the newest year first. Cards without a number go last
 const hard0=c=>{const l=String(c.q||'').trim().split('\n')[0],m=l.match(/\bQ(?:uestion)?\.?\s*(\d{1,2})(?:\s*\(([a-z])\)|([a-z])(?![a-z]))?(?:\s*\(?([ivx]+)\)?(?![a-z]))?/i);return[m?+m[1]:999,m?((m[2]||m[3]||'').toLowerCase().charCodeAt(0)||0):0,-(l.match(/\b(?:19|20)\d\d\b/)?.[0]||0),['i','ii','iii','iv','v','vi','vii','viii','ix','x'].indexOf((m?.[4]||'').toLowerCase())]};
 const byHard=(a,b)=>{const x=hard0(a),y=hard0(b);for(let i=0;i<4;i++)if(x[i]!==y[i])return x[i]-y[i];return 0};
-const cardsIn=(s,t)=>{const p=prog(s,t),b=(window.CARDS?.[s]?.[t]||[]).map((c,i)=>({id:'b'+i,q:c[0],a:c[1],s,t})),m=[...docs.values()].filter(d=>d.kind==='fcc'&&d.subject===s&&d.topic===t).sort((x,y)=>x.id<y.id?-1:1).map(d=>({id:d.id,q:d.q,a:d.a,s,t,own:1}));const L=[...b,...m].filter(c=>p[c.id]!==-1),o=docs.get(pid(s,t))?.mv;L.sort(byHard);if(!o)return L;
+// cards show no topic line: a second line like "Complex numbers · regions" under the source line is left out
+const noTopic=q=>{const L=String(q??'').split('\n');return L.length>1&&/^[^$]*\S\s+·\s+\S[^$]*$/.test(L[1].trim())?[L[0],...L.slice(2)].join('\n'):String(q??'')};
+const cardsIn=(s,t)=>{const p=prog(s,t),b=(window.CARDS?.[s]?.[t]||[]).map((c,i)=>({id:'b'+i,q:noTopic(c[0]),a:c[1],s,t})),m=[...docs.values()].filter(d=>d.kind==='fcc'&&d.subject===s&&d.topic===t).sort((x,y)=>x.id<y.id?-1:1).map(d=>({id:d.id,q:noTopic(d.q),a:d.a,s,t,own:1}));const L=[...b,...m].filter(c=>p[c.id]!==-1),o=docs.get(pid(s,t))?.mv;L.sort(byHard);if(!o)return L;
   // cards you moved keep their place, and each other card goes where it is out of order with the fewest cards
   const out=o.map(id=>L.find(c=>c.id===id)).filter(Boolean);for(const c of L)if(!o.includes(c.id)){const h=out.map(x=>byHard(c,x)<0?-1:1);let at=0,k=h.filter(v=>v>0).length,best=k;h.forEach((v,i)=>{k-=v;if(k<best||k===best&&v>0){best=k;at=i+1}});out.splice(at,0,c)}return out};
 const inSub=s=>FT[s].flatMap(t=>cardsIn(s,t)),box=c=>prog(c.s,c.t)[c.id]?.[0]||0;
@@ -638,7 +640,7 @@ const DG={"rhombus": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org
 addEventListener('resize',()=>{if(S)fit()});
 const add=(tag,o)=>new Promise((y,n)=>{const e=Object.assign(document.createElement(tag),o,{onload:y,onerror:()=>{e.remove();n()}});document.head.append(e)});
 async function loadCards(){if(fcReady>0)return;fcReady=1;renderCards();
-  try{await Promise.all([add('link',{rel:'stylesheet',href:'katex/katex.min.css'}),add('script',{src:'cards.js?v=c6e16a00'}),add('script',{src:'katex/katex.min.js'}).then(()=>add('script',{src:'katex/mhchem.min.js'}))]);fcReady=2}catch{fcReady=-1}
+  try{await Promise.all([add('link',{rel:'stylesheet',href:'katex/katex.min.css'}),add('script',{src:'cards.js?v=36401e4671'}),add('script',{src:'katex/katex.min.js'}).then(()=>add('script',{src:'katex/mhchem.min.js'}))]);fcReady=2}catch{fcReady=-1}
   renderCards()}
 function setView(v,quiet){if(v!==view)deal=true;view=v;document.body.classList.toggle('v-cards',v==='cards');for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===v);
   document.title=v==='cards'?'Flashcards':'Past paper tracker';if(!quiet)history.replaceState(null,'',v==='cards'?'#flashcards':location.pathname+location.search);
@@ -725,7 +727,7 @@ function rmCard(c){const d=docs.get(c.id),e=prog(c.s,c.t)[c.id];if(c.own){docs.d
 // adding and editing: changing a built-in card saves your own copy in its place
 const fillT=v=>{$('c-t').innerHTML=opts(FT[$('c-s').value],v)};
 function cardForm(c,s,t){cEdit=c;$('c-h').textContent=c?'Edit card':'Add a card';$('c-s').innerHTML=opts(ORDER,c?.s||s);fillT(c?.t||t);$('c-q').value=c?.q||'';$('c-a').value=c?.a||'';prevC();$('d-card').showModal();$('c-q').focus()}
-const prevC=()=>{const q=$('c-q').value,a=$('c-a').value;$('c-prev').innerHTML=q||a?`${rich(q)}<hr>${rich(a)}`:'<span class="d">Your card shows here as you type.</span>'};
+const prevC=()=>{const q=$('c-q').value,a=$('c-a').value;$('c-prev').innerHTML=q||a?`${rich(noTopic(q))}<hr>${rich(a)}`:'<span class="d">Your card shows here as you type.</span>'};
 $('c-s').onchange=()=>fillT();for(const i of['c-q','c-a'])$(i).addEventListener('input',prevC);
 $('c-form').onsubmit=e=>{e.preventDefault();const c=cEdit,s=$('c-s').value,t=$('c-t').value,q=$('c-q').value.trim(),a=$('c-a').value.trim();if(!q||!a)return;
   const id=c?.own?c.id:'fc-c-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),was=c&&prog(c.s,c.t)[c.id];
