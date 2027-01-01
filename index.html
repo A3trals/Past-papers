@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="e16e7fd2e0">
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="build" content="71313585a0">
 <title>Past paper tracker</title>
 <meta name="description" content="Tracker for HSC past papers: topics, scores and levels.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -629,8 +629,8 @@ function rich(s){
     else{op=null;out.push(x)}
   }
   return out.map(o=>o.h?o.h:typeof o==='string'?`<div class="ln${/^((working|options):?$|step \d+:)/i.test(o)?' hd2':''}">${lead(o)}</div>`:`<div class="ln op ${o.g}"><b>${o.l}</b><div>${o.g?`<span class="vh">${o.g==='y'?'Right.':'Wrong.'} </span>`:''}${o.t.map(t=>`<div>${tex(t)}</div>`).join('')}</div></div>`).join('')}
-// shrink a little to fit, then let the card scroll
-function fit(){const lo=innerWidth<=560?16:17;for(const t of document.querySelectorAll('#card .tx')){t.style.fontSize='';let z=parseFloat(getComputedStyle(t).fontSize);while(z>lo&&t.scrollHeight>t.clientHeight+1)t.style.fontSize=--z+'px';for(const l of t.querySelectorAll('.ln,.ln.op>div'))l.classList.toggle('wide',l.scrollWidth>l.clientWidth+2);t.onscroll=()=>more(t);more(t)}}
+// every card uses the same text size; long cards scroll instead of shrinking
+function fit(){for(const t of document.querySelectorAll('#card .tx')){t.style.fontSize='';for(const l of t.querySelectorAll('.ln,.ln.op>div'))l.classList.toggle('wide',l.scrollWidth>l.clientWidth+2);t.onscroll=()=>more(t);more(t)}}
 const more=t=>t.parentNode.classList.toggle('more',t.scrollHeight-t.clientHeight-t.scrollTop>4);
 document.fonts?.addEventListener('loadingdone',()=>{if(S)fit()});
 // pictures for [diagram: name], built into the page from the diagrams folder
